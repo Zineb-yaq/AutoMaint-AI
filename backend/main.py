@@ -26,6 +26,7 @@ class DiagnosticRequest(BaseModel):  # Modèle décrivant le corps JSON attendu 
     generation: str | None = Field(default=None, max_length=100)  # Génération (facultative)
     year: int | None = Field(default=None, ge=1980, le=CURRENT_YEAR + 1)  # Année (facultative, entre 1980 et l'année prochaine)
     mileage_km: int = Field(ge=0, le=2_000_000)  # Kilométrage (obligatoire, entre 0 et 2 millions de km)
+    fuel: Literal["essence", "diesel", "hybride", "electrique"] | None = None  # Motorisation (facultative : sinon déduite des symptômes)
     symptoms: str = Field(min_length=10, max_length=5000)  # Description des symptômes (10 à 5000 caractères)
     codes: list[str] = Field(default_factory=list, max_length=20)  # Codes OBD-II (liste vide par défaut, 20 maximum)
     warning_lights: list[str] = Field(default_factory=list, max_length=len(WARNING_LIGHTS))  # Voyants allumés (au plus le nombre de voyants existants)
@@ -79,7 +80,7 @@ def rag_pipeline():  # Renvoie la chaîne RAG, ou une erreur 503 claire si l'ind
 
 def run_diagnosis(request: DiagnosticRequest) -> dict:  # Lance le diagnostic et ajoute les infos du véhicule
     result = analyze(request.symptoms, codes=request.codes, lights=request.warning_lights,  # Appelle le moteur de diagnostic...
-                     generation=request.generation)  # ... en lui passant aussi la génération
+                     generation=request.generation, fuel=request.fuel)  # ... avec la génération et la motorisation déclarée
     vehicle = {"model": request.model, "generation": request.generation,  # Regroupe les infos du véhicule...
                "year": request.year, "mileage_km": request.mileage_km}  # ... (année et kilométrage)
     return {"vehicle": vehicle, **result}  # Infos véhicule + tous les champs du résultat (** déplie le dictionnaire)

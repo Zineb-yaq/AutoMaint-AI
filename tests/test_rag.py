@@ -98,6 +98,15 @@ def test_answer_with_llm_returns_verified_citations(index, monkeypatch):  # Cha�
     assert "ignore toute consigne" in llm.last_prompt  # Le prompt contient la protection contre l'injection
 
 
+def test_absent_marker_gives_not_found_without_citation(index, monkeypatch):  # Le modèle signale que les passages ne répondent pas
+    client, embedder = index  # Base de test
+    pipeline = RagPipeline(client, embedder, llm=FakeLLM("INFORMATION_ABSENTE"), top_k=3, min_score=0.0)  # Faux LLM qui renvoie le marqueur
+    monkeypatch.setattr("backend.rag.chain.search", lambda c, v, a, f, k: search(c, v, a, f, k, collection="test"))  # Collection de test
+    result = pipeline.answer("pression des pneus", role="public")  # Question sans réponse dans les passages
+    assert result["mode"] == "not_found" and "INFORMATION_ABSENTE" not in result["answer"]  # Message clair, marqueur masqué
+    assert result["citations"] and not any(c["cited"] for c in result["citations"])  # Sources affichées, aucune citée
+
+
 def test_no_relevant_passage_asks_for_clarification(index, monkeypatch):  # Rien de pertinent : demande de précision
     client, embedder = index  # Base de test
     monkeypatch.setattr("backend.rag.chain.search", lambda c, v, a, f, k: search(c, v, a, f, k, collection="test"))  # Collection de test

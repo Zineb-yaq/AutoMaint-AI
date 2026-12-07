@@ -103,6 +103,9 @@ def build_pdf(entry: dict) -> bytes:  # Construit le PDF d'une entrée d'histori
         pdf.section("Pannes connues sur ce modèle (à vérifier)")  # ... section dédiée
         for issue in data["known_issues"]:  # Pour chaque panne connue...
             pdf.bullet(issue["issue"], "[Correspond aux symptômes]" if issue["matches_symptoms"] else "")  # ... avec mention en gras si elle correspond
+        fuel = data.get("fuel") or {}  # Motorisation utilisée pour filtrer les pannes
+        if fuel.get("value"):  # Si elle est connue...
+            pdf.bullet(f"Pannes filtrées pour la motorisation {fuel['label']} ({fuel['source']}).")  # ... on l'indique
 
     pdf.ln(2)  # Petit espace
     pdf.set_font("Helvetica", "I", 8.5)  # Police italique, petite taille

@@ -1,152 +1,294 @@
-/* Feuille de style de l'interface AutoMaint AI (thème sombre, accents jaunes) */
+/* Feuille de style de l'interface AutoMaint AI (thème sombre, accents rouges) */
 :root { /* Variables CSS réutilisées dans tout le fichier */
-  --yellow: #FFCC33; /* Jaune principal */
-  --yellow-light: #FFE066; /* Jaune clair */
-  --yellow-dark: #F5B800; /* Jaune doré */
+  --bg: #0B0B0D; /* Fond de la page (presque noir) */
+  --panel: #141417; /* Fond des panneaux */
+  --panel-2: #1B1B1F; /* Fond des champs et éléments imbriqués */
+  --border: rgba(255, 255, 255, 0.07); /* Bordure discrète */
+  --border-strong: rgba(255, 255, 255, 0.14); /* Bordure des champs */
   --text: #F4F4F5; /* Texte principal (blanc cassé) */
-  --muted: #9A9CA3; /* Texte secondaire (gris) */
-  --card: rgba(22, 24, 29, 0.85); /* Fond des cartes (gris foncé semi-transparent) */
-  --border: rgba(255, 255, 255, 0.08); /* Bordure discrète */
-  --red: #F87171; /* Rouge des alertes */
+  --muted: #8E8E96; /* Texte secondaire (gris) */
+  --soft: #C9C9CF; /* Texte courant un peu atténué */
+  --red: #E5232B; /* Rouge principal */
+  --red-light: #FF4D52; /* Rouge clair (survol, texte sur fond sombre) */
+  --red-dark: #A3121A; /* Rouge foncé (dégradés) */
+  --red-soft: rgba(229, 35, 43, 0.14); /* Fond rouge transparent */
+  --amber: #F5A524; /* Orange : urgence modérée */
+  --green: #22C55E; /* Vert : service en ligne */
+  --radius: 16px; /* Arrondi des panneaux */
+  --shadow: 0 18px 50px rgba(0, 0, 0, 0.45); /* Ombre des panneaux */
 } /* Fin des variables */
 
-* { box-sizing: border-box; } /* Les tailles incluent bordures et marges internes (plus simple à calculer) */
+* { box-sizing: border-box; } /* Les tailles incluent bordures et marges internes */
+[hidden] { display: none !important; } /* "hidden" cache toujours l'élément, même s'il a un "display" en CSS */
 
 body { /* Corps de la page */
   margin: 0; /* Supprime la marge par défaut du navigateur */
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; /* Police système sans empattement */
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; /* Police système */
   color: var(--text); /* Couleur du texte */
+  background: /* Fond en couches : */
+    radial-gradient(900px 500px at 100% 0%, rgba(229, 35, 43, 0.16), transparent 60%), /* halo rouge en haut à droite */
+    radial-gradient(700px 400px at 0% 100%, rgba(229, 35, 43, 0.07), transparent 60%), /* halo rouge discret en bas à gauche */
+    var(--bg); /* fond presque noir */
+  background-attachment: fixed; /* Le fond ne défile pas */
   min-height: 100vh; /* Au moins la hauteur de l'écran */
-  display: flex; /* Barre latérale et contenu côte à côte */
-  background: /* Plusieurs couches de fond, de la plus haute à la plus basse : */
-    linear-gradient(160deg, rgba(10,11,14,0.92) 0%, rgba(10,11,14,0.78) 55%, rgba(40,32,0,0.70) 100%), /* voile sombre pour la lisibilité */
-    url("/background-image") center / cover no-repeat, /* image de fond facultative (ignorée si absente) */
-    radial-gradient(ellipse at top right, rgba(255,204,51,0.18), transparent 55%), /* halo jaune en haut à droite */
-    linear-gradient(160deg, #0E0F12 0%, #16181D 100%); /* dégradé gris foncé de base */
-  background-attachment: fixed; /* Le fond ne défile pas avec la page */
 } /* Fin du corps */
 
-/* --- Barre latérale --- */
-.sidebar { /* Barre latérale de l'historique */
-  width: 260px; /* Largeur fixe */
-  flex-shrink: 0; /* Ne rétrécit pas quand la fenêtre est étroite */
-  padding: 1.5rem 1rem; /* Marges internes */
-  background: rgba(14, 15, 18, 0.95); /* Fond presque opaque */
-  border-right: 1px solid rgba(255, 204, 51, 0.2); /* Fine bordure jaune à droite */
-  min-height: 100vh; /* Toute la hauteur de l'écran */
+h1, h2, h3, h4, p { margin: 0; } /* Pas de marges par défaut : chaque bloc gère ses espacements */
+button { font: inherit; color: inherit; } /* Les boutons reprennent la police de la page */
+a { color: var(--red-light); } /* Liens en rouge clair */
+:focus-visible { outline: 2px solid var(--red-light); outline-offset: 2px; border-radius: 6px; } /* Contour visible au clavier */
+.caption { color: var(--muted); font-size: 0.85rem; line-height: 1.45; } /* Petit texte gris */
+
+/* ---------- Cadre ---------- */
+.shell { display: flex; min-height: 100vh; } /* Barre latérale et contenu côte à côte */
+
+/* ---------- Barre latérale ---------- */
+.sidebar { /* Barre latérale */
+  width: 264px; flex-shrink: 0; /* Largeur fixe */
+  position: sticky; top: 0; height: 100vh; overflow-y: auto; /* Reste visible pendant le défilement */
+  display: flex; flex-direction: column; /* Éléments empilés */
+  padding: 1.4rem 1rem; /* Marges internes */
+  background: rgba(16, 16, 19, 0.92); /* Fond presque opaque */
+  border-right: 1px solid var(--border); /* Séparation avec le contenu */
 } /* Fin de la barre latérale */
-.sidebar h3 { margin-top: 0; } /* Titre "Historique" sans marge au-dessus */
-.caption { color: var(--muted); font-size: 0.85rem; } /* Petit texte gris */
-.history-item { /* Bouton d'un diagnostic dans l'historique */
-  display: block; width: 100%; text-align: left; /* Pleine largeur, texte aligné à gauche */
-  margin-bottom: 0.5rem; padding: 0.6rem 0.8rem; /* Espacements */
-  background: transparent; color: var(--text); /* Fond transparent */
-  border: 1px solid var(--border); border-radius: 10px; /* Bordure arrondie */
-  cursor: pointer; font: inherit; /* Curseur main, même police que la page */
-} /* Fin du bouton d'historique */
-.history-item small { display: block; color: var(--muted); margin-top: 0.3rem; } /* Date sous le nom du véhicule */
-.history-item.active { border-color: var(--yellow); background: rgba(255, 204, 51, 0.1); } /* Diagnostic actuellement affiché */
+.brand { display: flex; align-items: center; gap: 0.65rem; font-size: 1.2rem; font-weight: 700; padding: 0 0.5rem 1.2rem; } /* Logo + nom */
+.brand b { color: var(--red); } /* "AI" en rouge */
+.side-label { /* Titre de section de la barre latérale */
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; /* Petites majuscules espacées */
+  color: #5E5E66; margin: 1.2rem 0.5rem 0.5rem; /* Gris foncé */
+} /* Fin du titre de section */
+.nav { display: flex; flex-direction: column; gap: 0.25rem; } /* Liste des outils */
+.tab { /* Bouton d'un outil */
+  display: flex; align-items: center; gap: 0.7rem; width: 100%; /* Icône + libellé */
+  padding: 0.65rem 0.75rem; border: none; border-radius: 10px; /* Forme */
+  background: transparent; color: var(--soft); font-weight: 500; text-align: left; cursor: pointer; /* Inactif : discret */
+  transition: background 0.15s, color 0.15s; /* Transition au survol */
+} /* Fin du bouton d'outil */
+.tab svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } /* Icône au trait */
+.tab:hover { background: rgba(255, 255, 255, 0.05); color: var(--text); } /* Survol */
+.tab.active { background: linear-gradient(135deg, var(--red), var(--red-dark)); color: #fff; box-shadow: 0 6px 18px rgba(229, 35, 43, 0.35); } /* Outil actif : rouge */
 
-/* --- Contenu principal --- */
-.container { flex: 1; max-width: 1050px; margin: 0 auto; padding: 2.5rem 1.5rem; } /* Zone centrale : prend la place restante, largeur max */
-.hero { display: flex; align-items: center; gap: 1.1rem; margin-bottom: 0.4rem; } /* Bandeau : logo et titres côte à côte */
-.hero img { width: 74px; height: 74px; filter: drop-shadow(0 4px 14px rgba(255,204,51,0.35)); } /* Logo avec une ombre jaune */
-.title { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.02em; margin: 0; line-height: 1; } /* Grand titre */
-.title span { color: var(--yellow); } /* "AI" en jaune */
-.subtitle { color: #B4B6BD; margin: 0.35rem 0 0 0; } /* Sous-titre gris */
-.chips { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 1rem 0 1.4rem 0; } /* Rangée de pastilles */
-.chip { /* Pastille de catégorie */
-  border: 1px solid rgba(255, 204, 51, 0.45); color: var(--yellow); border-radius: 999px; /* Contour jaune, bien arrondi */
-  padding: 0.15rem 0.75rem; font-size: 0.82rem; background: rgba(255, 204, 51, 0.06); /* Espacement et léger fond jaune */
+.history { display: flex; flex-direction: column; gap: 0.3rem; } /* Liste de l'historique */
+.history-item { /* Bouton d'une entrée d'historique */
+  display: grid; grid-template-columns: auto 1fr; gap: 0.1rem 0.6rem; align-items: center; /* Icône à gauche, textes à droite */
+  width: 100%; padding: 0.55rem 0.6rem; text-align: left; cursor: pointer; /* Pleine largeur */
+  background: transparent; border: 1px solid transparent; border-radius: 10px; /* Sans cadre au repos */
+} /* Fin de l'entrée */
+.history-item:hover { background: rgba(255, 255, 255, 0.04); } /* Survol */
+.history-item.active { border-color: rgba(229, 35, 43, 0.5); background: var(--red-soft); } /* Entrée affichée */
+.history-item .hi-icon { /* Pastille de type (question / diagnostic) */
+  grid-row: span 2; width: 28px; height: 28px; border-radius: 8px; /* Carré arrondi sur deux lignes */
+  display: grid; place-items: center; font-size: 0.8rem; background: var(--panel-2); /* Centré */
 } /* Fin de la pastille */
+.history-item .hi-icon.high { background: var(--red-soft); color: var(--red-light); } /* Diagnostic urgent : rouge */
+.history-item .hi-title { font-size: 0.86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* Titre sur une ligne */
+.history-item small { color: var(--muted); font-size: 0.74rem; } /* Date */
 
-/* --- Formulaire --- */
-.form-card { /* Carte du formulaire */
-  background: var(--card); backdrop-filter: blur(8px); /* Fond semi-transparent flouté */
-  border: 1px solid var(--border); border-top: 4px solid var(--yellow); /* Bordure fine + barre jaune en haut */
-  border-radius: 18px; padding: 2.2rem 2.4rem 1.8rem; box-shadow: 0 14px 44px rgba(0,0,0,0.5); /* Arrondi, marges, ombre */
-} /* Fin de la carte du formulaire */
-.form-title { font-size: 1.35rem; font-weight: 700; margin: 0 0 0.2rem 0; } /* Titre "Votre véhicule" */
-.form-hint { color: var(--muted); margin: 0 0 1rem 0; } /* Texte d'aide */
-.row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; } /* Ligne de deux colonnes égales */
-label, legend { display: block; font-weight: 600; color: #E4E4E7; margin-bottom: 1rem; } /* Libellés des champs */
-select, input, textarea { /* Listes, champs et zone de texte */
+
+/* ---------- Contenu principal ---------- */
+.main { flex: 1; min-width: 0; padding: 1.6rem 2rem 2rem; max-width: 1320px; } /* Zone centrale */
+.topbar { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.4rem; } /* Titre + accroche */
+.crumbs { color: var(--muted); font-size: 0.85rem; margin-bottom: 0.3rem; } /* Fil d'Ariane */
+.crumbs span:first-child { margin: 0 0.3rem; color: #55555C; } /* Séparateur "/" */
+h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.01em; } /* Titre de la page */
+.tagline { color: var(--muted); font-size: 0.9rem; } /* Accroche à droite */
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1.2rem; align-items: start; } /* Deux colonnes */
+.col-main, .col-side { display: flex; flex-direction: column; gap: 1.2rem; min-width: 0; } /* Colonnes empilées */
+.col-side { position: sticky; top: 1.2rem; } /* La colonne d'aide reste visible pendant le défilement */
+
+.panel { /* Panneau (carte) */
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); /* Fond et bordure */
+  padding: 1.4rem 1.5rem; box-shadow: var(--shadow); /* Marges internes et ombre */
+} /* Fin du panneau */
+.panel-head { margin-bottom: 1.1rem; } /* En-tête du formulaire */
+.panel-head h2 { font-size: 1.2rem; font-weight: 650; margin-bottom: 0.25rem; } /* Titre du formulaire */
+.panel-title { font-size: 1rem; font-weight: 650; margin-bottom: 0.8rem; } /* Titre d'un panneau secondaire */
+
+/* ---------- Formulaires ---------- */
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; } /* Ligne de deux colonnes */
+.row-3 { grid-template-columns: 1fr 1fr 1fr; } /* Ligne de trois colonnes */
+label, legend { display: block; font-size: 0.88rem; font-weight: 600; color: #E4E4E7; margin-bottom: 1rem; } /* Libellés */
+label[for] { margin-bottom: 0.4rem; } /* Libellé séparé de son champ */
+.optional { font-weight: 400; color: var(--muted); font-size: 0.78rem; margin-left: 0.3rem; } /* Mention "facultatif" */
+select, input, textarea { /* Champs */
   display: block; width: 100%; margin-top: 0.4rem; /* Pleine largeur, sous le libellé */
-  font: inherit; font-size: 1.05rem; font-weight: 400; min-height: 3rem; /* Police lisible, hauteur minimale */
-  padding: 0.6rem 0.8rem; color: var(--text); /* Marges internes, couleur du texte */
-  background: #1A1C21; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 8px; /* Fond sombre et bordure arrondie */
+  font: inherit; font-size: 0.98rem; font-weight: 400; color: var(--text); /* Police lisible */
+  padding: 0.7rem 0.85rem; background: var(--panel-2); /* Marges internes, fond */
+  border: 1px solid var(--border-strong); border-radius: 10px; /* Bordure arrondie */
+  transition: border-color 0.15s, box-shadow 0.15s; /* Transition au focus */
 } /* Fin des champs */
-select:focus, input:focus, textarea:focus { outline: 2px solid var(--yellow); outline-offset: 1px; } /* Contour jaune sur le champ actif */
-textarea { min-height: 220px; resize: vertical; } /* Zone des symptômes haute, redimensionnable en hauteur */
-fieldset { border: none; padding: 0; margin: 0 0 1rem 0; } /* Groupe des voyants sans cadre */
-.pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; } /* Boutons de voyants sur plusieurs lignes */
-.pill { /* Bouton d'un voyant */
-  padding: 0.35rem 0.85rem; border-radius: 999px; cursor: pointer; font: inherit; font-size: 0.9rem; /* Forme arrondie */
-  background: transparent; color: var(--text); border: 1px solid rgba(255, 255, 255, 0.2); /* Non sélectionné : transparent */
-} /* Fin du bouton de voyant */
-.pill[aria-pressed="true"] { background: rgba(255, 204, 51, 0.15); color: var(--yellow); border-color: var(--yellow); } /* Voyant sélectionné : jaune */
-.btn-primary { /* Bouton "Analyser les symptômes" */
-  width: 100%; margin-top: 0.6rem; padding: 0.75rem 1.4rem; /* Pleine largeur */
-  background: linear-gradient(135deg, var(--yellow-light), var(--yellow-dark)); color: #111; border: none; /* Dégradé jaune, texte noir */
-  font: inherit; font-weight: 700; font-size: 1.1rem; border-radius: 12px; cursor: pointer; /* Texte gras, coins arrondis */
-  transition: transform .1s, box-shadow .2s; /* Animation au survol */
+label[for] + textarea, label[for] + input, .atelier input { margin-top: 0; } /* Pas de double espace sous un libellé séparé */
+select:focus, input:focus, textarea:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rgba(229, 35, 43, 0.22); } /* Champ actif : rouge */
+select:disabled { opacity: 0.55; } /* Liste grisée */
+textarea { resize: vertical; line-height: 1.5; } /* Zone de texte redimensionnable en hauteur */
+::placeholder { color: #6B6B73; } /* Texte d'exemple */
+fieldset { border: none; padding: 0; margin: 0 0 1rem 0; min-width: 0; } /* Groupes sans cadre */
+.hint { color: var(--muted); font-size: 0.78rem; margin: 0.4rem 0 1rem; } /* Aide sous un champ */
+kbd { font-family: inherit; font-size: 0.72rem; padding: 0.05rem 0.35rem; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 5px; color: var(--soft); } /* Touche de clavier */
+
+.vehicle-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; margin-top: 0.5rem; } /* Trois cartes de véhicule */
+.vehicle-option { position: relative; display: block; margin: 0; cursor: pointer; } /* Carte cliquable (libellé de son bouton radio) */
+.vehicle-option input { position: absolute; opacity: 0; pointer-events: none; } /* Bouton radio invisible mais accessible au clavier */
+.vehicle-option .vo-box { /* Contenu visible de la carte */
+  display: flex; flex-direction: column; height: 100%; overflow: hidden; /* Image puis texte */
+  border: 1px solid var(--border-strong); border-radius: 12px; background: var(--panel-2); /* Cadre */
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; /* Transition */
+} /* Fin du contenu */
+.vehicle-option:hover .vo-box { border-color: rgba(229, 35, 43, 0.5); transform: translateY(-1px); } /* Survol */
+.vehicle-option input:checked + .vo-box { border-color: var(--red); box-shadow: 0 0 0 3px rgba(229, 35, 43, 0.25); } /* Carte choisie */
+.vehicle-option input:focus-visible + .vo-box { outline: 2px solid var(--red-light); outline-offset: 2px; } /* Focus clavier */
+.vo-img { aspect-ratio: 16 / 9; background: #0F0F12 center / cover no-repeat; } /* Vignette du véhicule */
+.vo-img.all { display: grid; grid-template-columns: 1fr 1fr; } /* "Tous" : deux demi-vignettes */
+.vo-img.all span { background: center / cover no-repeat; } /* Demi-vignette */
+.vo-text { padding: 0.5rem 0.65rem; font-size: 0.85rem; font-weight: 600; } /* Nom du véhicule */
+.vo-text small { display: block; color: var(--muted); font-weight: 400; font-size: 0.74rem; } /* Années */
+
+.atelier { margin: 0 0 1rem; } /* Bloc atelier replié */
+.atelier summary { cursor: pointer; color: var(--muted); font-size: 0.85rem; width: fit-content; } /* Titre cliquable */
+.atelier summary:hover { color: var(--text); } /* Survol */
+.atelier[open] summary { margin-bottom: 0.6rem; } /* Espace une fois ouvert */
+
+.pills { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 0.5rem; margin-top: 0.5rem; } /* Voyants en grille */
+.pill { /* Tuile d'un voyant (icône + nom) */
+  --light: var(--amber); /* Couleur du voyant (orange par défaut, rouge pour les voyants critiques) */
+  display: flex; flex-direction: column; align-items: center; gap: 0.35rem; padding: 0.7rem 0.4rem 0.55rem; /* Icône au-dessus du nom */
+  border-radius: 12px; cursor: pointer; font-size: 0.76rem; font-weight: 500; line-height: 1.2; text-align: center; /* Forme et texte */
+  background: var(--panel-2); color: var(--muted); border: 1px solid var(--border-strong); /* Éteint : discret */
+  transition: all 0.15s; /* Transition */
+} /* Fin de la tuile */
+.pill.red { --light: var(--red-light); } /* Voyant rouge (critique) */
+.pill svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: var(--light); opacity: 0.45; transition: all 0.15s; } /* Pictogramme, atténué quand éteint */
+.pill svg text { fill: currentColor; stroke: none; font: 700 5.6px "Segoe UI", sans-serif; } /* Lettres "ABS" */
+.pill:hover { border-color: var(--light); color: var(--text); } /* Survol */
+.pill:hover svg { opacity: 0.8; } /* Icône plus visible au survol */
+.pill[aria-pressed="true"] { /* Voyant allumé */
+  color: var(--text); border-color: var(--light); /* Bordure de la couleur du voyant */
+  background: color-mix(in srgb, var(--light) 14%, var(--panel-2)); /* Fond teinté */
+  box-shadow: 0 0 0 1px var(--light), 0 0 18px color-mix(in srgb, var(--light) 35%, transparent); /* Halo, comme un voyant allumé */
+} /* Fin du voyant allumé */
+.pill[aria-pressed="true"] svg { opacity: 1; filter: drop-shadow(0 0 6px var(--light)); } /* Icône allumée */
+.btn-primary { /* Bouton principal */
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; /* Centré (place pour l'indicateur de chargement) */
+  width: 100%; padding: 0.85rem 1.4rem; margin-top: 0.4rem; /* Pleine largeur */
+  background: linear-gradient(135deg, var(--red-light), var(--red) 45%, var(--red-dark)); color: #fff; border: none; /* Dégradé rouge */
+  font-weight: 650; font-size: 1rem; border-radius: 12px; cursor: pointer; /* Texte et forme */
+  box-shadow: 0 8px 22px rgba(229, 35, 43, 0.28); transition: transform 0.1s, box-shadow 0.2s, filter 0.2s; /* Ombre rouge */
 } /* Fin du bouton principal */
-.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,204,51,0.35); } /* Survol : léger soulèvement + halo */
-.btn-primary:disabled { opacity: 0.6; cursor: wait; } /* Pendant l'analyse : bouton grisé */
-.btn-secondary { /* Boutons secondaires (PDF, effacer l'historique) */
-  width: 100%; padding: 0.6rem 1rem; margin-top: 0.5rem; background: transparent; cursor: pointer; /* Pleine largeur, fond transparent */
-  border: 1px solid var(--yellow); color: var(--yellow); font: inherit; font-weight: 600; border-radius: 10px; /* Contour jaune */
-} /* Fin du bouton secondaire */
-.btn-secondary:hover { background: rgba(255, 204, 51, 0.1); color: var(--yellow-light); } /* Survol du bouton secondaire */
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 28px rgba(229, 35, 43, 0.4); filter: brightness(1.05); } /* Survol */
+.btn-primary:disabled { opacity: 0.7; cursor: progress; transform: none; } /* Pendant le traitement */
+.btn-secondary, .btn-ghost { /* Boutons secondaires */
+  width: 100%; padding: 0.65rem 1rem; margin-top: 0.6rem; cursor: pointer; font-weight: 600; border-radius: 10px; /* Forme */
+  background: transparent; border: 1px solid rgba(229, 35, 43, 0.6); color: var(--red-light); /* Contour rouge */
+} /* Fin des boutons secondaires */
+.btn-secondary:hover { background: var(--red-soft); } /* Survol */
+.btn-ghost { border-color: var(--border-strong); color: var(--muted); font-size: 0.82rem; padding: 0.45rem; } /* Bouton discret (historique) */
+.btn-ghost:hover { color: var(--text); border-color: var(--muted); } /* Survol */
+.spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.35); border-top-color: #fff; animation: spin 0.8s linear infinite; } /* Indicateur de chargement */
+@keyframes spin { to { transform: rotate(360deg); } } /* Rotation */
 
-/* --- Résultats --- */
-.result-title { font-size: 1.4rem; font-weight: 700; margin: 2rem 0 0 0; } /* Titre "Résultat : ..." */
-.result-title span { float: right; font-size: 0.85rem; font-weight: 400; color: var(--muted); margin-top: 0.5rem; } /* Date alignée à droite */
-.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.1rem 1.3rem; margin-top: 1rem; } /* Carte de résultat */
-.card h4 { margin: 0 0 0.6rem 0; color: var(--yellow); font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.06em; } /* Titre de carte jaune en majuscules */
+.suggestions { display: flex; flex-direction: column; gap: 0.45rem; } /* Questions suggérées */
+.suggestion { /* Bouton d'une suggestion */
+  text-align: left; padding: 0.6rem 0.75rem; border-radius: 10px; cursor: pointer; font-size: 0.86rem; line-height: 1.35; /* Forme */
+  background: var(--panel-2); border: 1px solid var(--border); color: var(--soft); /* Discret */
+  transition: border-color 0.15s, color 0.15s; /* Transition */
+} /* Fin de la suggestion */
+.suggestion:hover { border-color: rgba(229, 35, 43, 0.55); color: var(--text); } /* Survol */
+.suggestion small { display: block; color: var(--red-light); font-size: 0.72rem; margin-top: 0.2rem; } /* Véhicule de la suggestion */
+
+/* ---------- Carte véhicule ---------- */
+.car-card { padding: 0; overflow: hidden; } /* Pas de marge : l'image touche les bords */
+.car-photo { position: relative; aspect-ratio: 16 / 10; background: #0F0F12 center / cover no-repeat; } /* Photo */
+.car-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(20, 20, 23, 0.95)); } /* Fondu vers le bas */
+.car-photo.empty { display: grid; place-items: center; background: radial-gradient(circle at 50% 60%, rgba(229, 35, 43, 0.18), transparent 70%), #0F0F12; } /* Sans photo */
+.car-photo.empty svg { width: 55%; fill: none; stroke: #4A4A52; stroke-width: 1.5; } /* Silhouette de voiture */
+.car-badge { position: absolute; top: 0.8rem; left: 0.8rem; z-index: 1; font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 999px; background: rgba(11, 11, 13, 0.75); border: 1px solid var(--border-strong); } /* Étiquette sur la photo */
+.car-badge.live { color: var(--green); } /* Encore produite */
+.car-body { padding: 0 1.3rem 1.2rem; margin-top: -1.6rem; position: relative; z-index: 1; } /* Texte sous la photo, remonte sur le fondu */
+.car-name { font-size: 1.3rem; font-weight: 700; line-height: 1.2; } /* Nom du véhicule */
+.car-sub { color: var(--muted); font-size: 0.88rem; margin-top: 0.2rem; } /* Années */
+.car-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.9rem; } /* Petites fiches */
+.fact { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 0.5rem 0.65rem; } /* Une fiche */
+.fact span { display: block; color: var(--muted); font-size: 0.72rem; } /* Intitulé */
+.fact b { font-size: 0.92rem; font-weight: 600; } /* Valeur */
+.car-credit { color: #66666E; font-size: 0.7rem; margin-top: 0.8rem; line-height: 1.4; } /* Crédit photo */
+.car-credit a { color: #8A8A92; } /* Lien du crédit */
+
+/* ---------- Résultats ---------- */
+.result-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; } /* Titre + date */
+.result-title { font-size: 1.15rem; font-weight: 700; } /* Titre du résultat */
+.result-date { color: var(--muted); font-size: 0.82rem; } /* Date */
+#result, #ask-result { display: flex; flex-direction: column; gap: 1rem; } /* Blocs de résultat espacés */
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.2rem 1.4rem; } /* Carte de résultat */
+.card h4 { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red-light); margin-bottom: 0.7rem; } /* Titre de carte */
 .card ul { margin: 0; padding-left: 1.1rem; } /* Liste à puces */
-.card li { margin: 0.3rem 0; color: #E4E4E7; } /* Éléments de liste */
-.card ul.codes { list-style: none; padding-left: 0; } /* Liste des codes OBD sans puces */
-.urgency { display: inline-block; padding: 0.3rem 0.9rem; border-radius: 999px; font-weight: 700; font-size: 0.9rem; } /* Badge d'urgence */
-.urgency.high { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.5); } /* Badge rouge : urgence élevée */
-.urgency.normal { background: rgba(255,204,51,0.12); color: var(--yellow); border: 1px solid rgba(255,204,51,0.45); } /* Badge jaune : à évaluer */
-.code { /* Étiquette d'un code OBD */
-  display: inline-block; min-width: 4.2rem; text-align: center; font-family: monospace; font-weight: 700; /* Police à chasse fixe */
-  background: rgba(255,204,51,0.14); color: var(--yellow); border-radius: 6px; padding: 0.05rem 0.4rem; margin-right: 0.6rem; /* Fond jaune clair */
-} /* Fin de l'étiquette de code */
-.code.urgent { background: rgba(239,68,68,0.15); color: var(--red); } /* Étiquette rouge pour un code urgent */
-.note { color: #8A8D96; font-size: 0.82rem; margin: 0.6rem 0 0 0; } /* Petite note grise */
-.alert { padding: 0.8rem 1rem; border-radius: 10px; margin: 1rem 0; } /* Encadré d'alerte */
-.alert.warning { background: rgba(255,204,51,0.12); color: var(--yellow-light); border: 1px solid rgba(255,204,51,0.4); } /* Alerte jaune */
-.alert.error { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.5); } /* Alerte rouge */
-.footer { color: #7A7D86; font-size: 0.8rem; margin-top: 2rem; text-align: center; } /* Pied de page */
+.card li { margin: 0.35rem 0; color: var(--soft); line-height: 1.5; } /* Éléments de liste */
+.card li::marker { color: var(--red); } /* Puces rouges */
+.card ul.codes { list-style: none; padding-left: 0; } /* Codes OBD sans puces */
+.urgency { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.35rem 0.9rem; border-radius: 999px; font-weight: 700; font-size: 0.9rem; } /* Badge d'urgence */
+.urgency::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; } /* Pastille du badge */
+.urgency.high { background: var(--red-soft); color: var(--red-light); border: 1px solid rgba(229, 35, 43, 0.5); } /* Urgence élevée : rouge */
+.urgency.normal { background: rgba(245, 165, 36, 0.12); color: var(--amber); border: 1px solid rgba(245, 165, 36, 0.45); } /* À évaluer : orange */
+.code { /* Étiquette d'un code OBD ou d'un numéro de source */
+  display: inline-block; min-width: 2.2rem; text-align: center; font-family: Consolas, monospace; font-weight: 700; font-size: 0.85rem; /* Chasse fixe */
+  background: rgba(255, 255, 255, 0.06); color: var(--soft); border-radius: 6px; padding: 0.1rem 0.45rem; margin-right: 0.6rem; /* Neutre */
+} /* Fin de l'étiquette */
+.card ul.codes .code { min-width: 4.4rem; color: var(--amber); background: rgba(245, 165, 36, 0.12); } /* Code OBD : orange */
+.card ul.codes .code.urgent { color: var(--red-light); background: var(--red-soft); } /* Code urgent : rouge */
+.note { color: var(--muted); font-size: 0.8rem; margin-top: 0.7rem; } /* Petite note grise */
+.alert { padding: 0.8rem 1rem; border-radius: 12px; font-size: 0.92rem; line-height: 1.45; } /* Encadré */
+form .alert { margin: 0 0 1rem; } /* Encadré dans un formulaire */
+.alert.warning { background: rgba(245, 165, 36, 0.1); color: #FBC56B; border: 1px solid rgba(245, 165, 36, 0.35); } /* Alerte orange */
+.alert.error { background: var(--red-soft); color: #FF8A8E; border: 1px solid rgba(229, 35, 43, 0.45); } /* Alerte rouge */
 
-/* --- Onglets --- */
-.tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; } /* Rangée d'onglets */
-.tab { /* Bouton d'onglet */
-  flex: 1; padding: 0.7rem 1rem; border-radius: 12px; cursor: pointer; font: inherit; font-weight: 600; /* Largeur partagée, arrondi */
-  background: var(--card); color: var(--muted); border: 1px solid var(--border); /* Inactif : gris */
-} /* Fin du bouton d'onglet */
-.tab.active { color: #111; background: linear-gradient(135deg, var(--yellow-light), var(--yellow-dark)); border-color: transparent; } /* Onglet actif : jaune */
-textarea.short { min-height: 110px; } /* Zone de question moins haute que celle des symptômes */
+/* ---------- Réponse documentaire ---------- */
+.answer { white-space: pre-wrap; line-height: 1.7; color: #E9E9EC; font-size: 1rem; } /* Texte de la réponse */
+.ref { /* Citation [n] cliquable dans la réponse */
+  display: inline; padding: 0 0.2rem; margin: 0 0.05rem; border: none; border-radius: 5px; cursor: pointer; /* Discrète */
+  background: var(--red-soft); color: var(--red-light); font-weight: 700; font-size: 0.85em; /* Rouge */
+} /* Fin de la citation */
+.ref:hover { background: rgba(229, 35, 43, 0.3); } /* Survol */
+.answer-meta { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; padding-top: 0.9rem; border-top: 1px solid var(--border); } /* Ligne d'infos */
+.meta { font-size: 0.75rem; color: var(--muted); padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); } /* Étiquette d'info */
+.loading { display: flex; align-items: center; gap: 1rem; } /* Carte d'attente */
+.loading .spinner { width: 28px; height: 28px; border-width: 3px; border-color: rgba(229, 35, 43, 0.25); border-top-color: var(--red); flex-shrink: 0; } /* Grand indicateur */
+.loading b { display: block; margin-bottom: 0.15rem; } /* Étape en cours */
+.elapsed { margin-left: auto; font-family: Consolas, monospace; color: var(--muted); font-size: 0.9rem; } /* Chronomètre */
 
-/* --- Réponse documentaire --- */
-.answer { white-space: pre-wrap; line-height: 1.6; color: #E4E4E7; margin: 0; } /* Texte de la réponse (retours à la ligne conservés) */
-.answer .ref { color: var(--yellow); font-weight: 700; } /* Numéros de citation [n] dans la réponse */
-.mode { display: inline-block; font-size: 0.8rem; color: var(--muted); margin-top: 0.6rem; } /* Mention du mode (LLM, extractif...) */
-.citation { border-top: 1px solid var(--border); padding: 0.8rem 0; } /* Bloc d'une source */
-.citation:first-of-type { border-top: none; } /* Pas de trait au-dessus de la première source */
-.citation-head { display: flex; gap: 0.6rem; align-items: baseline; flex-wrap: wrap; } /* Ligne titre de la source */
-.citation-head a { color: var(--text); font-weight: 600; } /* Lien vers le document */
-.citation-meta { color: var(--muted); font-size: 0.82rem; } /* Page, licence, score */
-.citation-excerpt { color: #B4B6BD; font-size: 0.9rem; margin: 0.4rem 0 0 0; } /* Extrait du passage */
-.citation.cited .code { background: rgba(255,204,51,0.3); } /* Numéro mis en valeur si le passage est cité dans la réponse */
-.tag { font-size: 0.75rem; padding: 0.05rem 0.5rem; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); } /* Étiquette (public / atelier) */
-.tag.atelier { color: var(--yellow); border-color: rgba(255,204,51,0.45); } /* Étiquette des documents atelier */
+.citation { border-top: 1px solid var(--border); padding: 0.85rem 0.6rem; margin: 0 -0.6rem; border-radius: 10px; transition: background 0.4s; } /* Bloc d'une source */
+.citation:first-of-type { border-top: none; } /* Pas de trait au-dessus de la première */
+.citation.flash { background: var(--red-soft); } /* Mise en évidence après clic sur [n] */
+.citation-head { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; } /* Ligne titre */
+.citation-head a { color: var(--text); font-weight: 600; text-decoration: none; } /* Lien vers le document */
+.citation-head a:hover { text-decoration: underline; } /* Survol */
+.citation.cited .code { background: var(--red); color: #fff; } /* Source citée : numéro rouge */
+.citation-meta { color: var(--muted); font-size: 0.78rem; margin-top: 0.25rem; } /* Page, licence, score */
+.citation-excerpt { color: #A9A9B0; font-size: 0.88rem; line-height: 1.55; margin-top: 0.45rem; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } /* Extrait limité à 3 lignes */
+.citation-excerpt.open { -webkit-line-clamp: unset; line-clamp: unset; } /* Extrait déplié */
+.more { background: none; border: none; padding: 0; margin-top: 0.3rem; color: var(--red-light); font-size: 0.8rem; cursor: pointer; } /* Bouton "lire la suite" */
+.tag { font-size: 0.7rem; padding: 0.05rem 0.5rem; border-radius: 999px; border: 1px solid var(--border-strong); color: var(--muted); } /* Étiquette public / atelier */
+.tag.atelier { color: var(--amber); border-color: rgba(245, 165, 36, 0.45); } /* Documents atelier */
+details.others summary { cursor: pointer; color: var(--muted); font-size: 0.85rem; padding: 0.6rem 0 0.2rem; border-top: 1px solid var(--border); } /* Passages non cités, repliés */
+details.others summary:hover { color: var(--text); } /* Survol */
 
-@media (max-width: 800px) { /* Sur les écrans étroits (téléphone) : */
-  body { flex-direction: column; } /* la barre latérale passe au-dessus du contenu */
-  .sidebar { width: 100%; min-height: 0; border-right: none; border-bottom: 1px solid rgba(255,204,51,0.2); } /* barre latérale pleine largeur */
-  .row { grid-template-columns: 1fr; } /* une seule colonne dans le formulaire */
-  .form-card { padding: 1.5rem; } /* marges internes réduites */
-} /* Fin des règles pour écrans étroits */
+.footer { color: #5E5E66; font-size: 0.76rem; line-height: 1.5; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border); } /* Pied de page */
+
+/* ---------- Écrans moyens et petits ---------- */
+@media (max-width: 1100px) { /* Écrans moyens : */
+  .grid { grid-template-columns: 1fr; } /* une seule colonne */
+  .col-side { position: static; display: grid; grid-template-columns: 1fr 1fr; } /* panneau d'aide sous le formulaire, sur deux colonnes */
+  #tab-diagnostic .col-side { grid-template-columns: 1fr; } /* une seule carte pour le diagnostic */
+} /* Fin des écrans moyens */
+@media (max-width: 800px) { /* Téléphone : */
+  .shell { flex-direction: column; } /* barre latérale au-dessus */
+  .sidebar { position: static; width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border); } /* pleine largeur */
+  .nav { flex-direction: row; } /* outils côte à côte */
+  .hint { display: none; } /* raccourci clavier masqué (inutile sur téléphone) */
+  .main { padding: 1.2rem 1rem; } /* marges réduites */
+  .row, .col-side { grid-template-columns: 1fr; } /* une colonne */
+  .vehicle-options { grid-template-columns: 1fr 1fr 1fr; gap: 0.4rem; } /* cartes plus serrées */
+  .vo-text { font-size: 0.78rem; } /* texte plus petit */
+  .pills { grid-template-columns: repeat(3, 1fr); } /* trois voyants par ligne */
+  .panel { padding: 1.1rem; } /* marges internes réduites */
+} /* Fin du téléphone */
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation-duration: 0.01s !important; } } /* Respecte le réglage "réduire les animations" */

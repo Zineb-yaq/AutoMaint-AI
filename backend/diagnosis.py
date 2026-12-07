@@ -1,4 +1,5 @@
 """Moteur de démonstration, non validé pour le diagnostic réel."""  # Docstring du module : rappelle que c'est un prototype
+import re  # Recherche de mots entiers (évite "sce" dans "descente")
 import unicodedata  # Module standard pour manipuler les caractères Unicode (utilisé pour retirer les accents)
 
 from backend.known_issues import issues_for  # Fonction qui renvoie les pannes connues d'une génération de véhicule
@@ -11,8 +12,36 @@ def normalize(value: str) -> str:  # Normalise un texte pour faciliter la recher
     return "".join(c for c in text if not unicodedata.combining(c))  # Supprime les accents séparés et recolle le texte
 
 
+DIESEL_HINTS = ("diesel", "dci", "gazole", "gasoil", "fap", "filtre a particules", "prechauffage", "fumee noire", "adblue")  # Indices d'un moteur diesel
+PETROL_HINTS = ("essence", "tce", "sce", "sans plomb", "sp95", "sp98", "e85", "bougie d'allumage", "bougies d'allumage")  # Indices d'un moteur essence
+DIESEL_LIGHTS = ("Préchauffage (diesel)", "Filtre à particules")  # Voyants propres au diesel
+DIESEL_CODES = ("P0380", "P0670", "P2002", "P2452", "P2453", "P2463")  # Codes OBD propres au diesel (préchauffage, FAP)
+FUEL_LABELS = {"essence": "essence", "diesel": "diesel", "hybride": "hybride (essence)", "electrique": "électrique"}  # Libellés affichés
+
+
+def has_word(text: str, words: tuple[str, ...]) -> bool:  # Vrai si l'un des mots (ou groupes de mots) apparaît en entier dans le texte
+    return any(re.search(rf"(?<![a-z]){re.escape(w)}(?![a-z])", text) for w in words)  # Pas de lettre collée avant/après ("1.5dci" reconnu, "descente" non)
+
+
+def resolve_fuel(declared: str | None, symptoms: str, codes: list[str], lights: list[str]) -> dict:  # Motorisation à utiliser
+    """Motorisation déclarée par l'utilisateur, sinon déduite d'indices sans ambiguïté (sinon : inconnue)."""  # Docstring
+    if declared:  # Déclarée dans le formulaire : elle prime
+        return {"value": declared, "label": FUEL_LABELS.get(declared, declared), "source": "déclarée"}  # Motorisation déclarée
+    text = normalize(symptoms)  # Symptômes sans accents ni majuscules
+    diesel = has_word(text, DIESEL_HINTS) or any(l in DIESEL_LIGHTS for l in lights) or any(c in DIESEL_CODES for c in codes)  # Indices diesel
+    petrol = has_word(text, PETROL_HINTS)  # Indices essence
+    if diesel == petrol:  # Aucun indice, ou indices contradictoires :
+        return {"value": None, "label": "non précisée", "source": None}  # on ne devine pas
+    value = "diesel" if diesel else "essence"  # Un seul type d'indice
+    return {"value": value, "label": value, "source": "déduite"}  # Motorisation déduite
+
+
+def issue_fuel(fuel: str | None) -> str | None:  # Motorisation utilisée pour filtrer les pannes connues
+    return {"hybride": "essence", "electrique": "electrique"}.get(fuel, fuel)  # Les hybrides Renault (E-Tech) sont à essence
+
+
 def analyze(symptoms: str, codes: list[str] | None = None, lights: list[str] | None = None,  # Fonction principale d'analyse : symptômes, codes OBD, voyants...
-            generation: str | None = None) -> dict:  # ... et génération du véhicule ; renvoie un dictionnaire de résultats
+            generation: str | None = None, fuel: str | None = None) -> dict:  # ... génération et motorisation déclarée ; renvoie un dictionnaire de résultats
     """Analyse les symptômes, puis complète avec les codes OBD, les voyants et les pannes connues."""  # Docstring de la fonction
     result = _analyze_symptoms(symptoms, has_other_inputs=bool(codes or lights))  # Première analyse basée uniquement sur le texte des symptômes
 
@@ -34,7 +63,8 @@ def analyze(symptoms: str, codes: list[str] | None = None, lights: list[str] | N
             checks.extend(light_checks)  # Ajoute tous les contrôles associés au voyant
             urgent = urgent or light_urgent  # Le diagnostic devient urgent si le voyant est urgent (ex. huile rouge)
 
-    known = issues_for(generation, normalize(symptoms))  # Récupère les pannes connues de la génération, avec correspondance aux symptômes
+    engine = resolve_fuel(fuel, symptoms, codes or [], lights or [])  # Motorisation déclarée ou déduite
+    known = issues_for(generation, normalize(symptoms), issue_fuel(engine["value"]))  # Pannes connues compatibles avec la motorisation
     for issue in known:  # Parcourt chaque panne connue
         if issue["matches_symptoms"]:  # Si les symptômes décrits correspondent à cette panne...
             hypotheses.append(f"Panne connue sur {generation} : {issue['issue']}")  # ... on l'ajoute comme piste
@@ -47,7 +77,8 @@ def analyze(symptoms: str, codes: list[str] | None = None, lights: list[str] | N
         "hypotheses": list(dict.fromkeys(hypotheses)),  # Pistes sans doublons (dict.fromkeys conserve l'ordre d'apparition)
         "checks": list(dict.fromkeys(checks)),  # Contrôles sans doublons
         "codes": explained,  # Détail de chaque code OBD expliqué
-        "known_issues": known,  # Liste des pannes connues pour la génération
+        "known_issues": known,  # Liste des pannes connues pour la génération (compatibles avec la motorisation)
+        "fuel": engine,  # Motorisation utilisée et son origine (déclarée, déduite ou inconnue)
         "urgency": "élevée" if urgent else "à évaluer",  # Niveau d'urgence final
         "warning": URGENT_WARNING if urgent else NORMAL_WARNING,  # Message d'avertissement adapté à l'urgence
     })  # Fin de la mise à jour
@@ -61,8 +92,9 @@ NORMAL_WARNING = "Résultat indicatif à confirmer par un professionnel qualifi�
 
 def _analyze_symptoms(symptoms: str, has_other_inputs: bool = False) -> dict:  # Analyse du texte seul (le "_" indique une fonction interne)
     text = normalize(symptoms)  # Texte en minuscules et sans accents pour comparer avec les mots-clés
-    urgent = any(word in text for word in (  # True si au moins un mot-clé d'urgence apparaît dans le texte :
-        "fumee", "incendie", "frein ne fonctionne", "plus de frein",  # fumée, feu, freins hors service
+    smoke = re.search(r"fumee(?!s? (noire|bleue))", text)  # Fumée inquiétante (capot, habitacle, blanche...) ; noire ou bleue à l'échappement = piste moteur, pas une urgence
+    urgent = bool(smoke) or any(word in text for word in (  # True si fumée inquiétante ou au moins un mot-clé d'urgence :
+        "incendie", "flamme", "frein ne fonctionne", "plus de frein",  # feu, freins hors service
         "pedale de frein molle", "surchauffe", "temperature rouge",  # pédale molle, surchauffe moteur
         "fuite de carburant", "odeur d'essence",  # risques liés au carburant
     ))  # Fin de la liste des mots-clés urgents
@@ -76,14 +108,21 @@ def _analyze_symptoms(symptoms: str, has_other_inputs: bool = False) -> dict:  #
         (("chauff", "temperature", "liquide de refroidissement"), "Refroidissement moteur", [  # Règle refroidissement
             "Si le moteur surchauffe, s'arrêter dans un endroit sûr et couper le moteur.",  # Contrôle 1
             "Ne jamais ouvrir le bouchon du circuit à chaud." ]),  # Contrôle 2
-        (("pneu", "vibration", "pression"), "Pneumatiques ou trains roulants", [  # Règle pneus / suspension
+        (("pneu", "crevaison", "vibration", "vibre"), "Pneumatiques ou trains roulants", [  # Règle pneus / suspension ("vibration" seulement hors contexte d'embrayage, voir plus bas)
             "Vérifier visuellement l'état et la pression des pneus à froid.",  # Contrôle 1
             "Faire contrôler les roues et la suspension en atelier." ]),  # Contrôle 2
+        (("embray", "patine", "pedale d'embrayage", "passage des vitesses", "boite de vitesse"), "Embrayage / transmission", [  # Règle embrayage
+            "Faire contrôler l'embrayage et le volant moteur (bimasse sur la plupart des diesels).",  # Contrôle 1
+            "Noter quand le bruit ou la vibration apparaît : au démarrage, à l'embrayage, au ralenti." ]),  # Contrôle 2
         (("voyant moteur", "perte de puissance", "injection"), "Gestion moteur / injection", [  # Règle gestion moteur
             "Lire les codes défauts OBD-II avec un outil compatible.",  # Contrôle 1
             "Comparer les données mesurées aux instructions du constructeur." ]),  # Contrôle 2
     ]  # Fin des règles
-    matches = [ (title, checks) for words, title, checks in cases if any(w in text for w in words)]  # Garde les règles dont au moins un mot-clé est présent
+    drivetrain = any(w in text for w in ("embray", "ralenti", "au demarrage", "moteur"))  # Vibrations liées au moteur ou à l'embrayage, pas aux roues
+    def triggered(words: tuple[str, ...]) -> bool:  # Une règle se déclenche si au moins un de ses mots-clés est présent...
+        found = [w for w in words if w in text]  # Mots-clés présents
+        return bool(found) and not (set(found) <= {"vibration", "vibre"} and drivetrain)  # ... sauf des vibrations seules venant du moteur ou de l'embrayage
+    matches = [(title, checks) for words, title, checks in cases if triggered(words)]  # Garde les règles déclenchées
     if not matches and not has_other_inputs:  # Aucune règle trouvée ET ni code ni voyant fourni...
         matches = [("Symptômes insuffisamment caractérisés", [  # ... on renvoie une piste générique
             "Préciser le contexte : démarrage, vitesse, bruit, voyants et conditions d'apparition.",  # Conseil 1

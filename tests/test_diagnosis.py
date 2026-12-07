@@ -71,6 +71,53 @@ def test_known_issue_matches_symptoms():  # Test : une panne connue est détect�
     assert result["known_issues"]  # La liste des pannes connues ne doit pas être vide
 
 
+def test_diesel_symptoms_exclude_petrol_issues():  # Test : des symptômes de diesel n'activent pas une panne de moteur essence
+    result = analyze("Fumée noire à l'accélération, perte de puissance et voyant moteur allumé.",  # Cas réel testé dans l'interface
+                     codes=["P0401", "P2002"], generation="Mégane III")  # Mégane III avec codes EGR et FAP
+    assert result["fuel"] == {"value": "diesel", "label": "diesel", "source": "déduite"}  # Motorisation déduite des indices
+    assert not any("1.2 TCe" in k["issue"] for k in result["known_issues"])  # La panne essence 1.2 TCe est écartée
+    assert any("vanne EGR" in h for h in result["hypotheses"])  # La panne diesel EGR reste proposée
+
+
+def test_exhaust_smoke_is_not_urgent_but_hood_smoke_is():  # Test : fumée noire/bleue à l'échappement ≠ fumée sous le capot
+    assert analyze("Fumée noire à l'accélération et perte de puissance")["urgency"] == "à évaluer"  # Piste moteur, pas d'urgence
+    assert analyze("Fumées bleues au démarrage le matin")["urgency"] == "à évaluer"  # Consommation d'huile, pas d'urgence
+    assert analyze("De la fumée sort du capot en roulant")["urgency"] == "élevée"  # Risque d'incendie : urgent
+    assert analyze("Fumée blanche épaisse et le niveau de liquide baisse")["urgency"] == "élevée"  # Joint de culasse possible : urgent
+
+
+def test_clutch_vibrations_point_to_transmission_not_tyres():  # Test : vibrations à l'embrayage ≠ problème de pneus
+    clutch = analyze("Fortes vibrations quand j'embraye et bruit au ralenti.", generation="Mégane III")  # Cas testé dans l'interface
+    assert "Embrayage / transmission" in clutch["hypotheses"]  # Piste embrayage
+    assert not any("Pneumatiques" in h for h in clutch["hypotheses"])  # Pas de piste pneus
+    assert any(k["matches_symptoms"] and "bimasse" in k["issue"] for k in clutch["known_issues"])  # Panne connue du bimasse
+    wheel = analyze("Le volant vibre à 110 km/h sur autoroute")  # Vibrations liées aux roues
+    assert "Pneumatiques ou trains roulants" in wheel["hypotheses"]  # Piste pneus conservée
+
+
+def test_oil_pressure_does_not_suggest_tyres():  # Test : "pression d'huile" ne déclenche plus la piste pneumatiques
+    result = analyze("Le voyant de pression d'huile clignote au ralenti")  # Pression d'huile
+    assert not any("Pneumatiques" in h for h in result["hypotheses"])  # Pas de piste pneus
+
+
+def test_declared_fuel_wins_and_unknown_fuel_keeps_all():  # Test : la motorisation déclarée prime ; sans indice, rien n'est écarté
+    petrol = analyze("Perte de puissance en côte", generation="Mégane III", fuel="essence")  # Essence déclarée
+    assert petrol["fuel"]["source"] == "déclarée"  # Origine indiquée
+    assert all(k["fuel"] in (None, "essence") for k in petrol["known_issues"])  # Aucune panne diesel
+    unknown = analyze("Perte de puissance en descente", generation="Mégane III")  # Aucun indice ("sce" dans "descente" ne compte pas)
+    assert unknown["fuel"]["value"] is None  # On ne devine pas
+    assert {k["fuel"] for k in unknown["known_issues"]} == {"essence", "diesel", None}  # Toutes les pannes de la génération
+
+
+def test_api_accepts_fuel_and_rejects_unknown_value():  # Test : la route /diagnose transmet la motorisation et valide sa valeur
+    from fastapi.testclient import TestClient  # Client de test
+    from backend.main import app  # Application FastAPI
+    client = TestClient(app)  # Client
+    body = {"model": "Mégane", "generation": "Mégane III", "mileage_km": 140000, "symptoms": "Perte de puissance et voyant moteur"}  # Demande
+    assert client.post("/diagnose", json={**body, "fuel": "diesel"}).json()["fuel"]["source"] == "déclarée"  # Motorisation transmise
+    assert client.post("/diagnose", json={**body, "fuel": "kerosene"}).status_code == 422  # Valeur inconnue refusée
+
+
 def test_api_serves_interface_and_pdf():  # Test : FastAPI sert la page web et génère le rapport PDF
     from fastapi.testclient import TestClient  # Client de test qui simule un navigateur
     from backend.main import app  # Application FastAPI
