@@ -1,0 +1,152 @@
+/* Feuille de style de l'interface AutoMaint AI (thème sombre, accents jaunes) */
+:root { /* Variables CSS réutilisées dans tout le fichier */
+  --yellow: #FFCC33; /* Jaune principal */
+  --yellow-light: #FFE066; /* Jaune clair */
+  --yellow-dark: #F5B800; /* Jaune doré */
+  --text: #F4F4F5; /* Texte principal (blanc cassé) */
+  --muted: #9A9CA3; /* Texte secondaire (gris) */
+  --card: rgba(22, 24, 29, 0.85); /* Fond des cartes (gris foncé semi-transparent) */
+  --border: rgba(255, 255, 255, 0.08); /* Bordure discrète */
+  --red: #F87171; /* Rouge des alertes */
+} /* Fin des variables */
+
+* { box-sizing: border-box; } /* Les tailles incluent bordures et marges internes (plus simple à calculer) */
+
+body { /* Corps de la page */
+  margin: 0; /* Supprime la marge par défaut du navigateur */
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; /* Police système sans empattement */
+  color: var(--text); /* Couleur du texte */
+  min-height: 100vh; /* Au moins la hauteur de l'écran */
+  display: flex; /* Barre latérale et contenu côte à côte */
+  background: /* Plusieurs couches de fond, de la plus haute à la plus basse : */
+    linear-gradient(160deg, rgba(10,11,14,0.92) 0%, rgba(10,11,14,0.78) 55%, rgba(40,32,0,0.70) 100%), /* voile sombre pour la lisibilité */
+    url("/background-image") center / cover no-repeat, /* image de fond facultative (ignorée si absente) */
+    radial-gradient(ellipse at top right, rgba(255,204,51,0.18), transparent 55%), /* halo jaune en haut à droite */
+    linear-gradient(160deg, #0E0F12 0%, #16181D 100%); /* dégradé gris foncé de base */
+  background-attachment: fixed; /* Le fond ne défile pas avec la page */
+} /* Fin du corps */
+
+/* --- Barre latérale --- */
+.sidebar { /* Barre latérale de l'historique */
+  width: 260px; /* Largeur fixe */
+  flex-shrink: 0; /* Ne rétrécit pas quand la fenêtre est étroite */
+  padding: 1.5rem 1rem; /* Marges internes */
+  background: rgba(14, 15, 18, 0.95); /* Fond presque opaque */
+  border-right: 1px solid rgba(255, 204, 51, 0.2); /* Fine bordure jaune à droite */
+  min-height: 100vh; /* Toute la hauteur de l'écran */
+} /* Fin de la barre latérale */
+.sidebar h3 { margin-top: 0; } /* Titre "Historique" sans marge au-dessus */
+.caption { color: var(--muted); font-size: 0.85rem; } /* Petit texte gris */
+.history-item { /* Bouton d'un diagnostic dans l'historique */
+  display: block; width: 100%; text-align: left; /* Pleine largeur, texte aligné à gauche */
+  margin-bottom: 0.5rem; padding: 0.6rem 0.8rem; /* Espacements */
+  background: transparent; color: var(--text); /* Fond transparent */
+  border: 1px solid var(--border); border-radius: 10px; /* Bordure arrondie */
+  cursor: pointer; font: inherit; /* Curseur main, même police que la page */
+} /* Fin du bouton d'historique */
+.history-item small { display: block; color: var(--muted); margin-top: 0.3rem; } /* Date sous le nom du véhicule */
+.history-item.active { border-color: var(--yellow); background: rgba(255, 204, 51, 0.1); } /* Diagnostic actuellement affiché */
+
+/* --- Contenu principal --- */
+.container { flex: 1; max-width: 1050px; margin: 0 auto; padding: 2.5rem 1.5rem; } /* Zone centrale : prend la place restante, largeur max */
+.hero { display: flex; align-items: center; gap: 1.1rem; margin-bottom: 0.4rem; } /* Bandeau : logo et titres côte à côte */
+.hero img { width: 74px; height: 74px; filter: drop-shadow(0 4px 14px rgba(255,204,51,0.35)); } /* Logo avec une ombre jaune */
+.title { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.02em; margin: 0; line-height: 1; } /* Grand titre */
+.title span { color: var(--yellow); } /* "AI" en jaune */
+.subtitle { color: #B4B6BD; margin: 0.35rem 0 0 0; } /* Sous-titre gris */
+.chips { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 1rem 0 1.4rem 0; } /* Rangée de pastilles */
+.chip { /* Pastille de catégorie */
+  border: 1px solid rgba(255, 204, 51, 0.45); color: var(--yellow); border-radius: 999px; /* Contour jaune, bien arrondi */
+  padding: 0.15rem 0.75rem; font-size: 0.82rem; background: rgba(255, 204, 51, 0.06); /* Espacement et léger fond jaune */
+} /* Fin de la pastille */
+
+/* --- Formulaire --- */
+.form-card { /* Carte du formulaire */
+  background: var(--card); backdrop-filter: blur(8px); /* Fond semi-transparent flouté */
+  border: 1px solid var(--border); border-top: 4px solid var(--yellow); /* Bordure fine + barre jaune en haut */
+  border-radius: 18px; padding: 2.2rem 2.4rem 1.8rem; box-shadow: 0 14px 44px rgba(0,0,0,0.5); /* Arrondi, marges, ombre */
+} /* Fin de la carte du formulaire */
+.form-title { font-size: 1.35rem; font-weight: 700; margin: 0 0 0.2rem 0; } /* Titre "Votre véhicule" */
+.form-hint { color: var(--muted); margin: 0 0 1rem 0; } /* Texte d'aide */
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; } /* Ligne de deux colonnes égales */
+label, legend { display: block; font-weight: 600; color: #E4E4E7; margin-bottom: 1rem; } /* Libellés des champs */
+select, input, textarea { /* Listes, champs et zone de texte */
+  display: block; width: 100%; margin-top: 0.4rem; /* Pleine largeur, sous le libellé */
+  font: inherit; font-size: 1.05rem; font-weight: 400; min-height: 3rem; /* Police lisible, hauteur minimale */
+  padding: 0.6rem 0.8rem; color: var(--text); /* Marges internes, couleur du texte */
+  background: #1A1C21; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 8px; /* Fond sombre et bordure arrondie */
+} /* Fin des champs */
+select:focus, input:focus, textarea:focus { outline: 2px solid var(--yellow); outline-offset: 1px; } /* Contour jaune sur le champ actif */
+textarea { min-height: 220px; resize: vertical; } /* Zone des symptômes haute, redimensionnable en hauteur */
+fieldset { border: none; padding: 0; margin: 0 0 1rem 0; } /* Groupe des voyants sans cadre */
+.pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; } /* Boutons de voyants sur plusieurs lignes */
+.pill { /* Bouton d'un voyant */
+  padding: 0.35rem 0.85rem; border-radius: 999px; cursor: pointer; font: inherit; font-size: 0.9rem; /* Forme arrondie */
+  background: transparent; color: var(--text); border: 1px solid rgba(255, 255, 255, 0.2); /* Non sélectionné : transparent */
+} /* Fin du bouton de voyant */
+.pill[aria-pressed="true"] { background: rgba(255, 204, 51, 0.15); color: var(--yellow); border-color: var(--yellow); } /* Voyant sélectionné : jaune */
+.btn-primary { /* Bouton "Analyser les symptômes" */
+  width: 100%; margin-top: 0.6rem; padding: 0.75rem 1.4rem; /* Pleine largeur */
+  background: linear-gradient(135deg, var(--yellow-light), var(--yellow-dark)); color: #111; border: none; /* Dégradé jaune, texte noir */
+  font: inherit; font-weight: 700; font-size: 1.1rem; border-radius: 12px; cursor: pointer; /* Texte gras, coins arrondis */
+  transition: transform .1s, box-shadow .2s; /* Animation au survol */
+} /* Fin du bouton principal */
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,204,51,0.35); } /* Survol : léger soulèvement + halo */
+.btn-primary:disabled { opacity: 0.6; cursor: wait; } /* Pendant l'analyse : bouton grisé */
+.btn-secondary { /* Boutons secondaires (PDF, effacer l'historique) */
+  width: 100%; padding: 0.6rem 1rem; margin-top: 0.5rem; background: transparent; cursor: pointer; /* Pleine largeur, fond transparent */
+  border: 1px solid var(--yellow); color: var(--yellow); font: inherit; font-weight: 600; border-radius: 10px; /* Contour jaune */
+} /* Fin du bouton secondaire */
+.btn-secondary:hover { background: rgba(255, 204, 51, 0.1); color: var(--yellow-light); } /* Survol du bouton secondaire */
+
+/* --- Résultats --- */
+.result-title { font-size: 1.4rem; font-weight: 700; margin: 2rem 0 0 0; } /* Titre "Résultat : ..." */
+.result-title span { float: right; font-size: 0.85rem; font-weight: 400; color: var(--muted); margin-top: 0.5rem; } /* Date alignée à droite */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.1rem 1.3rem; margin-top: 1rem; } /* Carte de résultat */
+.card h4 { margin: 0 0 0.6rem 0; color: var(--yellow); font-size: 1.05rem; text-transform: uppercase; letter-spacing: 0.06em; } /* Titre de carte jaune en majuscules */
+.card ul { margin: 0; padding-left: 1.1rem; } /* Liste à puces */
+.card li { margin: 0.3rem 0; color: #E4E4E7; } /* Éléments de liste */
+.card ul.codes { list-style: none; padding-left: 0; } /* Liste des codes OBD sans puces */
+.urgency { display: inline-block; padding: 0.3rem 0.9rem; border-radius: 999px; font-weight: 700; font-size: 0.9rem; } /* Badge d'urgence */
+.urgency.high { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.5); } /* Badge rouge : urgence élevée */
+.urgency.normal { background: rgba(255,204,51,0.12); color: var(--yellow); border: 1px solid rgba(255,204,51,0.45); } /* Badge jaune : à évaluer */
+.code { /* Étiquette d'un code OBD */
+  display: inline-block; min-width: 4.2rem; text-align: center; font-family: monospace; font-weight: 700; /* Police à chasse fixe */
+  background: rgba(255,204,51,0.14); color: var(--yellow); border-radius: 6px; padding: 0.05rem 0.4rem; margin-right: 0.6rem; /* Fond jaune clair */
+} /* Fin de l'étiquette de code */
+.code.urgent { background: rgba(239,68,68,0.15); color: var(--red); } /* Étiquette rouge pour un code urgent */
+.note { color: #8A8D96; font-size: 0.82rem; margin: 0.6rem 0 0 0; } /* Petite note grise */
+.alert { padding: 0.8rem 1rem; border-radius: 10px; margin: 1rem 0; } /* Encadré d'alerte */
+.alert.warning { background: rgba(255,204,51,0.12); color: var(--yellow-light); border: 1px solid rgba(255,204,51,0.4); } /* Alerte jaune */
+.alert.error { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.5); } /* Alerte rouge */
+.footer { color: #7A7D86; font-size: 0.8rem; margin-top: 2rem; text-align: center; } /* Pied de page */
+
+/* --- Onglets --- */
+.tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; } /* Rangée d'onglets */
+.tab { /* Bouton d'onglet */
+  flex: 1; padding: 0.7rem 1rem; border-radius: 12px; cursor: pointer; font: inherit; font-weight: 600; /* Largeur partagée, arrondi */
+  background: var(--card); color: var(--muted); border: 1px solid var(--border); /* Inactif : gris */
+} /* Fin du bouton d'onglet */
+.tab.active { color: #111; background: linear-gradient(135deg, var(--yellow-light), var(--yellow-dark)); border-color: transparent; } /* Onglet actif : jaune */
+textarea.short { min-height: 110px; } /* Zone de question moins haute que celle des symptômes */
+
+/* --- Réponse documentaire --- */
+.answer { white-space: pre-wrap; line-height: 1.6; color: #E4E4E7; margin: 0; } /* Texte de la réponse (retours à la ligne conservés) */
+.answer .ref { color: var(--yellow); font-weight: 700; } /* Numéros de citation [n] dans la réponse */
+.mode { display: inline-block; font-size: 0.8rem; color: var(--muted); margin-top: 0.6rem; } /* Mention du mode (LLM, extractif...) */
+.citation { border-top: 1px solid var(--border); padding: 0.8rem 0; } /* Bloc d'une source */
+.citation:first-of-type { border-top: none; } /* Pas de trait au-dessus de la première source */
+.citation-head { display: flex; gap: 0.6rem; align-items: baseline; flex-wrap: wrap; } /* Ligne titre de la source */
+.citation-head a { color: var(--text); font-weight: 600; } /* Lien vers le document */
+.citation-meta { color: var(--muted); font-size: 0.82rem; } /* Page, licence, score */
+.citation-excerpt { color: #B4B6BD; font-size: 0.9rem; margin: 0.4rem 0 0 0; } /* Extrait du passage */
+.citation.cited .code { background: rgba(255,204,51,0.3); } /* Numéro mis en valeur si le passage est cité dans la réponse */
+.tag { font-size: 0.75rem; padding: 0.05rem 0.5rem; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); } /* Étiquette (public / atelier) */
+.tag.atelier { color: var(--yellow); border-color: rgba(255,204,51,0.45); } /* Étiquette des documents atelier */
+
+@media (max-width: 800px) { /* Sur les écrans étroits (téléphone) : */
+  body { flex-direction: column; } /* la barre latérale passe au-dessus du contenu */
+  .sidebar { width: 100%; min-height: 0; border-right: none; border-bottom: 1px solid rgba(255,204,51,0.2); } /* barre latérale pleine largeur */
+  .row { grid-template-columns: 1fr; } /* une seule colonne dans le formulaire */
+  .form-card { padding: 1.5rem; } /* marges internes réduites */
+} /* Fin des règles pour écrans étroits */

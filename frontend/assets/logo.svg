@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <!-- Logo AutoMaint AI : image vectorielle de 120 x 120 pixels (balise racine ci-dessus) -->
+  <!-- Définitions réutilisables (ici un dégradé) -->
+  <defs>
+    <!-- Dégradé linéaire nommé "g", en diagonale du coin haut-gauche au coin bas-droit -->
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <!-- Début du dégradé : jaune clair -->
+      <stop offset="0" stop-color="#FFE066"/>
+      <!-- Fin du dégradé : jaune doré -->
+      <stop offset="1" stop-color="#F5B800"/>
+    <!-- Fin du dégradé -->
+    </linearGradient>
+  <!-- Fin des définitions -->
+  </defs>
+  <!-- Hexagone (bouclier atelier) : 6 sommets, fond sombre, contour avec le dégradé jaune -->
+  <polygon points="60,6 107,33 107,87 60,114 13,87 13,33" fill="#14161A" stroke="url(#g)" stroke-width="6"/>
+  <!-- Ligne de diagnostic (pouls) : ligne brisée façon électrocardiogramme -->
+  <polyline points="24,64 42,64 50,44 60,82 70,52 77,64 96,64"
+            fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Point jaune au bout de la ligne de pouls -->
+  <circle cx="96" cy="64" r="5" fill="#FFE066"/>
+<!-- Fin de l'image SVG -->
+</svg>

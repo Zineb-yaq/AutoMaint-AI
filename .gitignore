@@ -1,0 +1,23 @@
+# Fichiers et dossiers que Git doit ignorer (ne pas versionner)
+# Environnement virtuel Python
+.venv/
+# Bytecode compilé par Python
+__pycache__/
+# Cache des tests pytest
+.pytest_cache/
+# Fichiers compilés .pyc, .pyo, .pyd
+*.py[cod]
+# Fichier de variables d'environnement (peut contenir des secrets)
+.env
+# Toutes les variantes de .env (.env.local, .env.prod...)
+.env.*
+# ... sauf le modèle .env.example, qui doit rester versionné (le "!" annule l'exclusion)
+!.env.example
+# Fichier système créé par macOS
+.DS_Store
+# Réglages personnels de VS Code
+.vscode/
+# Index Qdrant local (reconstruit par scripts/build_index.py)
+data/qdrant/
+# Passages extraits (reconstruits par scripts/build_index.py)
+data/chunks.jsonl

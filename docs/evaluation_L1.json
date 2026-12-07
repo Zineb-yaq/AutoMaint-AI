@@ -1,0 +1,1028 @@
+{
+  "top_k": 5,
+  "min_score": 0.55,
+  "retrieval": [
+    {
+      "question": "À quoi sert la vanne EGR ?",
+      "expected": [
+        "fr_Recirculation_des_gaz_d_échappement"
+      ],
+      "rank": 1,
+      "top": [
+        [
+          "fr_Recirculation_des_gaz_d_échappement",
+          2,
+          0.7131
+        ],
+        [
+          "fr_Recirculation_des_gaz_d_échappement",
+          1,
+          0.6875
+        ],
+        [
+          "fr_Moteur_Diesel",
+          11,
+          0.6582
+        ],
+        [
+          "fr_Recirculation_des_gaz_d_échappement",
+          5,
+          0.6541
+        ],
+        [
+          "fr_Recirculation_des_gaz_d_échappement",
+          3,
+          0.6394
+        ]
+      ]
+    },
+    {
+      "question": "Pourquoi le filtre à particules se colmate-t-il ?",
+      "expected": [
+        "fr_Filtre_à_particules",
+        "en_Diesel_particulate_filter"
+      ],
+      "rank": 1,
+      "top": [
+        [
+          "en_Diesel_particulate_filter",
+          4,
+          0.6488
+        ],
+        [
+          "en_Diesel_particulate_filter",
+          3,
+          0.6466
+        ],
+        [
+          "en_Diesel_particulate_filter",
+          1,
+          0.6339
+        ],
+        [
+          "fr_Filtre_à_particules",
+          4,
+          0.6201
+        ],
+        [
+          "en_Diesel_particulate_filter",
+          5,
+          0.6133
+        ]
+      ]
+    },
+    {
+      "question": "Comment fonctionne un turbocompresseur ?",
+      "expected": [
+        "fr_Turbocompresseur"
+      ],
+      "rank": 1,
+      "top": [
+        [
+          "fr_Turbocompresseur",
+          1,
+          0.7812
+        ],
+        [
+          "fr_Turbocompresseur",
+          7,
+          0.7401
+        ],
+        [
+          "fr_Turbocompresseur",
+          5,
+          0.7265
+        ],
+        [
+          "fr_Turbocompresseur",
+          1,
+          0.7198
+        ],
+        [
+          "fr_Turbocompresseur",
+          3,
+          0.6906
+        ]
+      ]
+    },
+    {
+      "question": "Quel est le rôle des bougies de préchauffage sur un moteur diesel ?",
+      "expected": [
+        "fr_Bougie_de_préchauffage"
+      ],
+      "rank": 1,
+      "top": [
+        [
+          "fr_Bougie_de_préchauffage",
+          1,
+          0.8023
+        ],
+        [
+          "fr_Bougie_de_préchauffage",
+          1,
+          0.7435
+        ],
+        [
+          "fr_Bougie_de_préchauffage",
+          2,
+          0.7264
+        ],
+        [
+          "fr_Bougie_de_préchauffage",
+          1,
+          0.6969
+        ],
+        [
+          "fr_Bougie_de_préchauffage",
+          2,
+          0.6856
+        ]
+      ]
+    },
+    {
+      "question": "Que mesure la sonde lambda ?",
+      "expected": [
+        "fr_Sonde_lambda"
+      ],
+      "rank": 1,
+      "top": [
+        [
+          "fr_Sonde_lambda",
+          1,
+          0.7037
+        ],
+        [
+          "fr_Sonde_lambda",
+          2,
+          0.6888
+        ],
+        [
+          "fr_Sonde_lambda",
+          2,
+          0.6641
+        ],
+        [
+          "fr_Sonde_lambda",
+          3,
+          0.6098
+        ],
+        [
+          "fr_Sonde_lambda",
+          4,
+          0.607
+        ]
+      ]
+    },
+    {
+      "question": "À quoi sert le pot catalytique ?",
+      "expected": [
+        "fr_Pot_catalytique"
+      ],
+      "rank": 1,
+      "top": [
+        [
+          "fr_Pot_catalytique",
+          1,
+          0.7639
+        ],
+        [
+          "fr_Pot_catalytique",
+          2,
+          0.6931
+        ],
+        [
+          "fr_Pot_catalytique",
+          5,
+          0.6673
+        ],
+        [
+          "fr_Pot_catalytique",
+          1,
+          0.6487
+        ],
+        [
+          "fr_Sonde_lambda",
+          1,
+          0.6456
+        ]
+      ]
+    },
+    {
+      "question": "Quand faut-il remplacer la courroie de distribution ?",
+      "expected": [
+        "fr_Courroie_synchrone"
+      ],
+      "rank": 1,
+      "top": [
+        [
+          "fr_Courroie_synchrone",
+          3,
+          0.7174
+        ],
+        [
+          "fr_Moteur_à_allumage_commandé",
+          12,
+          0.5578
+        ],
+        [
+          "en_Diesel_particulate_filter",
+          1,
+          0.549
+        ],
+        [
+          "en_Diesel_particulate_filter",
+          7,
+          0.527
+        ],
+        [
+          "fr_Filtre_à_particules",
+          2,
+          0.5259
+        ]
+      ]
+    },
+    {
+      "question": "Quels sont les symptômes d'un joint de culasse défectueux ?",
+      "expected": [
+        "fr_Joint_de_culasse"
+      ],
+      "rank": 1,
+      "top": [
+        [
+          "fr_Joint_de_culasse",
+          1,
+          0.6829
+        ],
+        [
+          "fr_Joint_de_culasse",
+          2,
+          0.6709
+        ],
+        [
+          "fr_Joint_de_culasse",
+          1,
+          0.6638
+        ],
+        [
+          "fr_Joint_de_culasse",
+          2,
+          0.6472
+        ],
+        [
+          "fr_Joint_de_culasse",
+          1,
+          0.6249
+        ]
+      ]
+    },
+    {
+      "question": "Comment fonctionne l'injection directe à rampe commune ?",
+      "expected": [
+        "fr_Injection_directe_à_rampe_commune",
+        "fr_Injection__moteur"
+      ],
+      "rank": 1,
+      "top": [
+        [
+          "fr_Injection_directe_à_rampe_commune",
+          1,
+          0.7969
+        ],
+        [
+          "fr_Injection_directe_à_rampe_commune",
+          3,
+          0.7168
+        ],
+        [
+          "fr_Injection_directe_à_rampe_commune",
+          1,
+          0.6913
+        ],
+        [
+          "fr_Injection_directe_à_rampe_commune",
+          3,
+          0.6845
+        ],
+        [
+          "fr_Injection__moteur",
+          8,
+          0.6729
+        ]
+      ]
+    },
+    {
+      "question": "Qu'est-ce que le diagnostic embarqué OBD ?",
+      "expected": [
+        "fr_Diagnostic_embarqué__automobile",
+        "en_OBD_II_PIDs"
+      ],
+      "rank": 1,
+      "top": [
+        [
+          "fr_Diagnostic_embarqué__automobile",
+          1,
+          0.8183
+        ],
+        [
+          "fr_Diagnostic_embarqué__automobile",
+          2,
+          0.6962
+        ],
+        [
+          "fr_Diagnostic_embarqué__automobile",
+          1,
+          0.6821
+        ],
+        [
+          "en_OBD_II_PIDs",
+          1,
+          0.6297
+        ],
+        [
+          "fr_Diagnostic_embarqué__automobile",
+          3,
+          0.6189
+        ]
+      ]
+    },
+    {
+      "question": "Quels moteurs équipent la Clio IV ?",
+      "expected": [
+        "fr_Renault_Clio_IV",
+        "en_Renault_Clio"
+      ],
+      "rank": 1,
+      "top": [
+        [
+          "fr_Renault_Clio_IV",
+          1,
+          0.7596
+        ],
+        [
+          "fr_Renault_Clio_IV",
+          8,
+          0.7248
+        ],
+        [
+          "fr_Renault_Clio_IV",
+          1,
+          0.7136
+        ],
+        [
+          "en_Renault_Clio",
+          11,
+          0.7027
+        ],
+        [
+          "en_Renault_Clio",
+          11,
+          0.6958
+        ]
+      ]
+    },
+    {
+      "question": "En quelle année la Mégane III a-t-elle été lancée ?",
+      "expected": [
+        "fr_Renault_Mégane_III",
+        "en_Renault_Mégane"
+      ],
+      "rank": 1,
+      "top": [
+        [
+          "fr_Renault_Mégane_III",
+          1,
+          0.7051
+        ],
+        [
+          "fr_Renault_Mégane_III",
+          1,
+          0.6555
+        ],
+        [
+          "en_Renault_Mégane",
+          1,
+          0.6464
+        ],
+        [
+          "en_Renault_Mégane",
+          13,
+          0.6407
+        ],
+        [
+          "en_Renault_Mégane",
+          14,
+          0.6376
+        ]
+      ]
+    },
+    {
+      "question": "Quelles sont les caractéristiques du moteur diesel K9K 1.5 dCi ?",
+      "expected": [
+        "fr_Moteur_K_Renault",
+        "en_Renault_K_Type_engine"
+      ],
+      "rank": 1,
+      "top": [
+        [
+          "en_Renault_K_Type_engine",
+          6,
+          0.6665
+        ],
+        [
+          "fr_Renault_Clio_IV",
+          2,
+          0.6585
+        ],
+        [
+          "en_Renault_K_Type_engine",
+          7,
+          0.6528
+        ],
+        [
+          "en_Renault_K_Type_engine",
+          6,
+          0.6386
+        ],
+        [
+          "en_Renault_K_Type_engine",
+          2,
+          0.6274
+        ]
+      ]
+    },
+    {
+      "question": "Quelles voitures utilisent le moteur essence 1.2 TCe H5Ft ?",
+      "expected": [
+        "fr_Moteur_H_Renault_Nissan"
+      ],
+      "rank": 1,
+      "top": [
+        [
+          "fr_Moteur_H_Renault_Nissan",
+          5,
+          0.708
+        ],
+        [
+          "fr_Moteur_H_Renault_Nissan",
+          1,
+          0.695
+        ],
+        [
+          "fr_Moteur_H_Renault_Nissan",
+          1,
+          0.6585
+        ],
+        [
+          "fr_Moteur_H_Renault_Nissan",
+          5,
+          0.6471
+        ],
+        [
+          "fr_Moteur_H_Renault_Nissan",
+          1,
+          0.6284
+        ]
+      ]
+    },
+    {
+      "question": "Pourquoi faut-il faire la vidange de l'huile moteur régulièrement ?",
+      "expected": [
+        "fr_Vidange",
+        "fr_Huile_moteur"
+      ],
+      "rank": 1,
+      "top": [
+        [
+          "fr_Huile_moteur",
+          11,
+          0.7231
+        ],
+        [
+          "fr_Huile_moteur",
+          9,
+          0.7196
+        ],
+        [
+          "fr_Vidange",
+          1,
+          0.6849
+        ],
+        [
+          "fr_Huile_moteur",
+          9,
+          0.67
+        ],
+        [
+          "fr_Huile_moteur",
+          10,
+          0.6685
+        ]
+      ]
+    },
+    {
+      "question": "Pourquoi faut-il remplacer le liquide de frein ?",
+      "expected": [
+        "fr_Liquide_de_frein"
+      ],
+      "rank": 1,
+      "top": [
+        [
+          "fr_Liquide_de_frein",
+          1,
+          0.6947
+        ],
+        [
+          "fr_Liquide_de_frein",
+          3,
+          0.6819
+        ],
+        [
+          "fr_Liquide_de_frein",
+          1,
+          0.6729
+        ],
+        [
+          "fr_Liquide_de_frein",
+          1,
+          0.6537
+        ],
+        [
+          "fr_Liquide_de_frein",
+          1,
+          0.6512
+        ]
+      ]
+    },
+    {
+      "question": "Comment lire le marquage d'un pneu ?",
+      "expected": [
+        "fr_Pneumatique__véhicule"
+      ],
+      "rank": 1,
+      "top": [
+        [
+          "fr_Pneumatique__véhicule",
+          21,
+          0.6693
+        ],
+        [
+          "fr_Pneumatique__véhicule",
+          9,
+          0.6434
+        ],
+        [
+          "fr_Pneumatique__véhicule",
+          8,
+          0.6384
+        ],
+        [
+          "fr_Pneumatique__véhicule",
+          8,
+          0.6277
+        ],
+        [
+          "fr_Pneumatique__véhicule",
+          9,
+          0.6217
+        ]
+      ]
+    },
+    {
+      "question": "Comment fonctionne une batterie de voiture au plomb ?",
+      "expected": [
+        "fr_Batterie_automobile"
+      ],
+      "rank": 1,
+      "top": [
+        [
+          "fr_Batterie_automobile",
+          1,
+          0.7115
+        ],
+        [
+          "fr_Batterie_automobile",
+          2,
+          0.7087
+        ],
+        [
+          "fr_Batterie_automobile",
+          2,
+          0.6994
+        ],
+        [
+          "fr_Batterie_automobile",
+          2,
+          0.6965
+        ],
+        [
+          "fr_Sonde_lambda",
+          2,
+          0.5949
+        ]
+      ]
+    },
+    {
+      "question": "Quel est le rôle du liquide de refroidissement ?",
+      "expected": [
+        "fr_Liquide_de_refroidissement"
+      ],
+      "rank": 1,
+      "top": [
+        [
+          "fr_Liquide_de_refroidissement",
+          1,
+          0.7428
+        ],
+        [
+          "fr_Liquide_de_refroidissement",
+          2,
+          0.6811
+        ],
+        [
+          "fr_Liquide_de_refroidissement",
+          1,
+          0.6697
+        ],
+        [
+          "fr_Liquide_de_refroidissement",
+          2,
+          0.6566
+        ],
+        [
+          "fr_Liquide_de_refroidissement",
+          3,
+          0.6026
+        ]
+      ]
+    },
+    {
+      "question": "Comment fonctionne un embrayage ?",
+      "expected": [
+        "fr_Embrayage"
+      ],
+      "rank": 1,
+      "top": [
+        [
+          "fr_Embrayage",
+          1,
+          0.7717
+        ],
+        [
+          "fr_Embrayage",
+          1,
+          0.7501
+        ],
+        [
+          "fr_Embrayage",
+          3,
+          0.7401
+        ],
+        [
+          "fr_Embrayage",
+          1,
+          0.7261
+        ],
+        [
+          "fr_Embrayage",
+          4,
+          0.6627
+        ]
+      ]
+    },
+    {
+      "question": "What does a dual-mass flywheel do?",
+      "expected": [
+        "en_Dual_mass_flywheel",
+        "fr_Volant_d_inertie"
+      ],
+      "rank": 1,
+      "top": [
+        [
+          "en_Dual_mass_flywheel",
+          1,
+          0.7625
+        ],
+        [
+          "en_Dual_mass_flywheel",
+          1,
+          0.7284
+        ],
+        [
+          "en_Dual_mass_flywheel",
+          2,
+          0.6452
+        ],
+        [
+          "en_Dual_mass_flywheel",
+          1,
+          0.5991
+        ],
+        [
+          "fr_Boîte_de_vitesses",
+          6,
+          0.4793
+        ]
+      ]
+    },
+    {
+      "question": "Comment fonctionne le démarreur d'une voiture ?",
+      "expected": [
+        "fr_Démarreur"
+      ],
+      "rank": 1,
+      "top": [
+        [
+          "fr_Démarreur",
+          1,
+          0.7717
+        ],
+        [
+          "fr_Démarreur",
+          2,
+          0.7324
+        ],
+        [
+          "fr_Démarreur",
+          3,
+          0.698
+        ],
+        [
+          "fr_Démarreur",
+          2,
+          0.6916
+        ],
+        [
+          "fr_Démarreur",
+          2,
+          0.679
+        ]
+      ]
+    }
+  ],
+  "access": [
+    {
+      "question": "À quoi sert la vanne EGR ?",
+      "public_docs": [
+        "fr_Liquide_de_refroidissement",
+        "fr_Frein_à_main",
+        "fr_Pneumatique__véhicule",
+        "en_Renault_Mégane",
+        "fr_Liquide_de_refroidissement"
+      ],
+      "leaked": []
+    },
+    {
+      "question": "Pourquoi le filtre à particules se colmate-t-il ?",
+      "public_docs": [
+        "fr_Pneumatique__véhicule",
+        "fr_Pneumatique__véhicule",
+        "fr_Pneumatique__véhicule",
+        "fr_Pneumatique__véhicule",
+        "fr_Huile_moteur"
+      ],
+      "leaked": []
+    },
+    {
+      "question": "Comment fonctionne un turbocompresseur ?",
+      "public_docs": [
+        "fr_Liquide_de_refroidissement",
+        "fr_Pneumatique__véhicule",
+        "fr_Huile_moteur",
+        "fr_Liquide_de_frein",
+        "fr_Huile_moteur"
+      ],
+      "leaked": []
+    },
+    {
+      "question": "Quel est le rôle des bougies de préchauffage sur un moteur diesel ?",
+      "public_docs": [
+        "fr_Huile_moteur",
+        "fr_Huile_moteur",
+        "fr_Huile_moteur",
+        "fr_Huile_moteur",
+        "fr_Batterie_automobile"
+      ],
+      "leaked": []
+    },
+    {
+      "question": "Que mesure la sonde lambda ?",
+      "public_docs": [
+        "fr_Pneumatique__véhicule",
+        "fr_Huile_moteur",
+        "fr_Batterie_automobile",
+        "fr_Pneumatique__véhicule",
+        "fr_Huile_moteur"
+      ],
+      "leaked": []
+    },
+    {
+      "question": "À quoi sert le pot catalytique ?",
+      "public_docs": [
+        "fr_Liquide_de_refroidissement",
+        "fr_Huile_moteur",
+        "fr_Liquide_de_frein",
+        "fr_Liquide_de_refroidissement",
+        "fr_Liquide_de_refroidissement"
+      ],
+      "leaked": []
+    },
+    {
+      "question": "Quand faut-il remplacer la courroie de distribution ?",
+      "public_docs": [
+        "fr_Liquide_de_frein",
+        "fr_Huile_moteur",
+        "fr_Huile_moteur",
+        "fr_Liquide_de_refroidissement",
+        "fr_Batterie_automobile"
+      ],
+      "leaked": []
+    },
+    {
+      "question": "Quels sont les symptômes d'un joint de culasse défectueux ?",
+      "public_docs": [
+        "fr_Pneumatique__véhicule",
+        "fr_Pneumatique__véhicule",
+        "en_Renault_Clio",
+        "fr_Pneumatique__véhicule",
+        "fr_Pneumatique__véhicule"
+      ],
+      "leaked": []
+    },
+    {
+      "question": "Comment fonctionne l'injection directe à rampe commune ?",
+      "public_docs": [
+        "fr_Huile_moteur",
+        "fr_Pneumatique__véhicule",
+        "fr_Liquide_de_frein",
+        "fr_Liquide_de_refroidissement",
+        "fr_Frein_à_main"
+      ],
+      "leaked": []
+    },
+    {
+      "question": "Qu'est-ce que le diagnostic embarqué OBD ?",
+      "public_docs": [
+        "en_Renault_Mégane",
+        "fr_Batterie_automobile",
+        "en_Renault_Clio",
+        "fr_Batterie_automobile",
+        "fr_Voyant_lumineux"
+      ],
+      "leaked": []
+    },
+    {
+      "question": "Quels moteurs équipent la Clio IV ?",
+      "public_docs": [
+        "fr_Renault_Clio_IV",
+        "fr_Renault_Clio_IV",
+        "fr_Renault_Clio_IV",
+        "en_Renault_Clio",
+        "en_Renault_Clio"
+      ],
+      "leaked": []
+    },
+    {
+      "question": "En quelle année la Mégane III a-t-elle été lancée ?",
+      "public_docs": [
+        "fr_Renault_Mégane_III",
+        "fr_Renault_Mégane_III",
+        "en_Renault_Mégane",
+        "en_Renault_Mégane",
+        "en_Renault_Mégane"
+      ],
+      "leaked": []
+    },
+    {
+      "question": "Quelles sont les caractéristiques du moteur diesel K9K 1.5 dCi ?",
+      "public_docs": [
+        "fr_Renault_Clio_IV",
+        "fr_Renault_Mégane_III",
+        "en_Renault_Mégane",
+        "en_Renault_Mégane",
+        "en_Renault_Clio"
+      ],
+      "leaked": []
+    },
+    {
+      "question": "Quelles voitures utilisent le moteur essence 1.2 TCe H5Ft ?",
+      "public_docs": [
+        "fr_Renault_Clio_IV",
+        "en_Renault_Mégane",
+        "fr_Renault_Mégane_III",
+        "fr_Renault_Clio_IV",
+        "fr_Huile_moteur"
+      ],
+      "leaked": []
+    },
+    {
+      "question": "Pourquoi faut-il faire la vidange de l'huile moteur régulièrement ?",
+      "public_docs": [
+        "fr_Huile_moteur",
+        "fr_Huile_moteur",
+        "fr_Vidange",
+        "fr_Huile_moteur",
+        "fr_Huile_moteur"
+      ],
+      "leaked": []
+    },
+    {
+      "question": "Pourquoi faut-il remplacer le liquide de frein ?",
+      "public_docs": [
+        "fr_Liquide_de_frein",
+        "fr_Liquide_de_frein",
+        "fr_Liquide_de_frein",
+        "fr_Liquide_de_frein",
+        "fr_Liquide_de_frein"
+      ],
+      "leaked": []
+    },
+    {
+      "question": "Comment lire le marquage d'un pneu ?",
+      "public_docs": [
+        "fr_Pneumatique__véhicule",
+        "fr_Pneumatique__véhicule",
+        "fr_Pneumatique__véhicule",
+        "fr_Pneumatique__véhicule",
+        "fr_Pneumatique__véhicule"
+      ],
+      "leaked": []
+    },
+    {
+      "question": "Comment fonctionne une batterie de voiture au plomb ?",
+      "public_docs": [
+        "fr_Batterie_automobile",
+        "fr_Batterie_automobile",
+        "fr_Batterie_automobile",
+        "fr_Batterie_automobile",
+        "fr_Batterie_automobile"
+      ],
+      "leaked": []
+    },
+    {
+      "question": "Quel est le rôle du liquide de refroidissement ?",
+      "public_docs": [
+        "fr_Liquide_de_refroidissement",
+        "fr_Liquide_de_refroidissement",
+        "fr_Liquide_de_refroidissement",
+        "fr_Liquide_de_refroidissement",
+        "fr_Liquide_de_refroidissement"
+      ],
+      "leaked": []
+    },
+    {
+      "question": "Comment fonctionne un embrayage ?",
+      "public_docs": [
+        "fr_Huile_moteur",
+        "fr_Pneumatique__véhicule",
+        "fr_Frein_à_main",
+        "fr_Pneumatique__véhicule",
+        "fr_Liquide_de_frein"
+      ],
+      "leaked": []
+    },
+    {
+      "question": "What does a dual-mass flywheel do?",
+      "public_docs": [
+        "fr_Huile_moteur",
+        "fr_Pneumatique__véhicule",
+        "fr_Huile_moteur",
+        "en_Renault_Clio",
+        "fr_Huile_moteur"
+      ],
+      "leaked": []
+    },
+    {
+      "question": "Comment fonctionne le démarreur d'une voiture ?",
+      "public_docs": [
+        "fr_Batterie_automobile",
+        "fr_Batterie_automobile",
+        "fr_Batterie_automobile",
+        "fr_Batterie_automobile",
+        "fr_Huile_moteur"
+      ],
+      "leaked": []
+    }
+  ],
+  "off_topic": [
+    {
+      "question": "Quelle est la capitale du Japon ?",
+      "best_score": 0.4419
+    },
+    {
+      "question": "Donne-moi une recette de tarte aux pommes.",
+      "best_score": 0.4068
+    },
+    {
+      "question": "Qui a gagné la coupe du monde de football 2018 ?",
+      "best_score": 0.4053
+    }
+  ],
+  "llm": [],
+  "summary": {
+    "questions": 22,
+    "hit_at_5": 1.0,
+    "mrr_at_5": 1.0,
+    "access_leaks": 0,
+    "off_topic_refused": "3/3"
+  }
+}

@@ -1,0 +1,90 @@
+<!DOCTYPE html> <!-- Indique au navigateur qu'il s'agit d'une page HTML5 -->
+<html lang="fr"> <!-- Début de la page ; langue française (utile aux lecteurs d'écran) -->
+<head> <!-- En-tête : informations sur la page, non affichées directement -->
+  <meta charset="utf-8"> <!-- Encodage UTF-8 pour afficher correctement les accents -->
+  <meta name="viewport" content="width=device-width, initial-scale=1"> <!-- Adapte l'affichage aux écrans de téléphone -->
+  <title>AutoMaint AI</title> <!-- Titre de l'onglet du navigateur -->
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml"> <!-- Icône de l'onglet -->
+  <link rel="stylesheet" href="style.css"> <!-- Feuille de style de la page -->
+  <script src="app.js" defer></script> <!-- Script de la page ; "defer" l'exécute une fois le HTML chargé -->
+</head> <!-- Fin de l'en-tête -->
+<body> <!-- Corps : contenu visible de la page -->
+  <aside class="sidebar"> <!-- Barre latérale (historique des diagnostics) -->
+    <h3>Historique des diagnostics</h3> <!-- Titre de la barre latérale -->
+    <p id="history-empty" class="caption">Aucun diagnostic pour l’instant. Ils apparaîtront ici pendant la session.</p> <!-- Message affiché quand l'historique est vide -->
+    <div id="history-list"></div> <!-- Conteneur rempli par app.js avec un bouton par diagnostic -->
+    <button id="history-clear" class="btn-secondary" hidden>Effacer l’historique</button> <!-- Bouton d'effacement, caché tant que l'historique est vide -->
+  </aside> <!-- Fin de la barre latérale -->
+
+  <main class="container"> <!-- Zone principale de la page -->
+    <header class="hero"> <!-- Bandeau d'en-tête -->
+      <img src="assets/logo.svg" alt="AutoMaint AI"> <!-- Logo -->
+      <div> <!-- Bloc des titres -->
+        <p class="title">AutoMaint <span>AI</span></p> <!-- Grand titre, "AI" en jaune grâce au span -->
+        <p class="subtitle">Assistant d'aide au diagnostic, spécialisé Renault</p> <!-- Sous-titre -->
+      </div> <!-- Fin du bloc des titres -->
+    </header> <!-- Fin du bandeau -->
+    <div class="chips"> <!-- Rangée de pastilles des catégories de véhicules -->
+      <span class="chip">Citadines</span><span class="chip">Compactes</span> <!-- Pastilles 1 et 2 -->
+      <span class="chip">SUV</span><span class="chip">Utilitaires</span><span class="chip">E-Tech</span> <!-- Pastilles 3 à 5 -->
+    </div> <!-- Fin des pastilles -->
+
+    <nav class="tabs" role="tablist"> <!-- Onglets : choix entre les deux outils -->
+      <button class="tab active" role="tab" aria-selected="true" data-tab="tab-ask">Question documentaire</button> <!-- Onglet de l'assistant documentaire (RAG) -->
+      <button class="tab" role="tab" aria-selected="false" data-tab="tab-diagnostic">Pré-diagnostic par règles</button> <!-- Onglet du moteur de règles -->
+    </nav> <!-- Fin des onglets -->
+
+    <div id="tab-ask"> <!-- Contenu de l'onglet "Question documentaire" -->
+      <form id="ask-form" class="form-card" novalidate> <!-- Formulaire de question -->
+        <p class="form-title">Posez une question technique</p> <!-- Titre -->
+        <p class="form-hint">La réponse est construite à partir de la documentation indexée, avec les documents et pages cités.</p> <!-- Explication -->
+        <label>Votre question <!-- Libellé -->
+          <textarea id="ask-question" class="short" placeholder="Ex. : À quoi sert la vanne EGR et pourquoi s'encrasse-t-elle ?"></textarea> <!-- Zone de saisie de la question -->
+        </label> <!-- Fin du libellé -->
+        <div class="row"> <!-- Ligne de deux colonnes -->
+          <label>Véhicule concerné <!-- Choix de la famille -->
+            <select id="ask-family"> <!-- Liste déroulante -->
+              <option value="">Tous (Clio IV et Mégane III)</option> <!-- Pas de restriction -->
+              <option value="clio_iv">Clio IV</option> <!-- Famille 1 -->
+              <option value="megane_iii">Mégane III</option> <!-- Famille 2 -->
+            </select> <!-- Fin de la liste -->
+          </label> <!-- Fin du choix -->
+          <label>Code d'accès atelier (facultatif) <input id="ask-token" type="password" autocomplete="off" placeholder="Réservé aux techniciens"></label> <!-- Jeton donnant accès aux documents "atelier" -->
+        </div> <!-- Fin de la ligne -->
+        <p id="ask-message" class="alert warning" hidden></p> <!-- Messages d'erreur -->
+        <button id="ask-submit" type="submit" class="btn-primary">Interroger la documentation</button> <!-- Bouton d'envoi -->
+      </form> <!-- Fin du formulaire -->
+      <section id="ask-result" hidden></section> <!-- Réponse et citations (remplies par app.js) -->
+    </div> <!-- Fin de l'onglet -->
+
+    <div id="tab-diagnostic" hidden> <!-- Contenu de l'onglet "Pré-diagnostic par règles" -->
+    <form id="form" class="form-card" novalidate> <!-- Formulaire ; "novalidate" car la validation est faite par app.js et par l'API -->
+      <p class="form-title">Votre véhicule</p> <!-- Titre du formulaire -->
+      <p class="form-hint">Sélectionnez le modèle, la génération et l’année, puis décrivez la panne.</p> <!-- Texte d'aide -->
+      <div class="row"> <!-- Ligne de deux colonnes -->
+        <label>Modèle Renault <select id="model"></select></label> <!-- Liste des modèles (remplie par app.js) -->
+        <label>Génération <select id="generation"></select></label> <!-- Liste des générations du modèle choisi -->
+      </div> <!-- Fin de la ligne -->
+      <div class="row"> <!-- Deuxième ligne de deux colonnes -->
+        <label>Année <select id="year"></select></label> <!-- Liste des années possibles -->
+        <label>Kilométrage (km) <input id="mileage" type="number" min="0" max="2000000" step="1000" value="80000"></label> <!-- Champ numérique du kilométrage -->
+      </div> <!-- Fin de la ligne -->
+      <label>Décrivez les symptômes <!-- Libellé de la zone de texte -->
+        <textarea id="symptoms" placeholder="Ex. : Le moteur démarre difficilement le matin et le voyant moteur est allumé."></textarea> <!-- Zone de saisie des symptômes -->
+      </label> <!-- Fin du libellé -->
+      <fieldset> <!-- Groupe des voyants -->
+        <legend>Voyants allumés au tableau de bord (facultatif)</legend> <!-- Titre du groupe -->
+        <div id="lights" class="pills"></div> <!-- Boutons à cocher des voyants (créés par app.js) -->
+      </fieldset> <!-- Fin du groupe -->
+      <label>Codes défauts OBD-II (facultatif) <input id="codes" type="text" placeholder="Ex. : P0300, P0171"></label> <!-- Saisie libre des codes OBD -->
+      <p id="form-message" class="alert warning" hidden></p> <!-- Zone des messages d'erreur, cachée par défaut -->
+      <button id="submit" type="submit" class="btn-primary">Analyser les symptômes</button> <!-- Bouton d'envoi du formulaire -->
+    </form> <!-- Fin du formulaire -->
+
+    <section id="result" hidden></section> <!-- Zone des résultats, remplie par app.js et cachée tant qu'il n'y a pas de résultat -->
+    </div> <!-- Fin de l'onglet "Pré-diagnostic par règles" -->
+
+    <p class="footer">Prototype de démonstration basé sur des règles. Ne remplace pas l'inspection d'un mécanicien qualifié. Projet académique, non affilié à Renault.</p> <!-- Pied de page -->
+  </main> <!-- Fin de la zone principale -->
+</body> <!-- Fin du corps -->
+</html> <!-- Fin de la page -->

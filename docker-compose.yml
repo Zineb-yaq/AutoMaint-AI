@@ -1,0 +1,25 @@
+# Services optionnels pour l'étape 1. Par défaut, l'application utilise Qdrant en mode local (dossier data/qdrant)
+# et n'a besoin d'aucun conteneur. Ce fichier permet de passer à un vrai serveur Qdrant :
+#   1) docker compose up -d qdrant
+#   2) dans .env : QDRANT_URL=http://localhost:6333
+#   3) python scripts/build_index.py
+services:                                  # Liste des services (conteneurs)
+  qdrant:                                  # Base de données vectorielle
+    image: qdrant/qdrant:v1.12.4           # Image officielle, version figée pour la reproductibilité
+    ports:                                 # Ports exposés sur la machine
+      - "6333:6333"                        # API HTTP et tableau de bord (http://localhost:6333/dashboard)
+    volumes:                               # Stockage persistant
+      - qdrant_data:/qdrant/storage        # Les données survivent à l'arrêt du conteneur
+    restart: unless-stopped                # Redémarre automatiquement sauf arrêt manuel
+
+  ollama:                                  # Serveur de modèles de langage à poids ouverts (alternative à l'installation Windows)
+    image: ollama/ollama:0.5.7             # Image officielle, version figée
+    ports:                                 # Ports exposés
+      - "11434:11434"                      # API Ollama utilisée par LangChain
+    volumes:                               # Stockage persistant
+      - ollama_models:/root/.ollama        # Modèles téléchargés (ex. qwen2.5:3b)
+    restart: unless-stopped                # Redémarre automatiquement sauf arrêt manuel
+
+volumes:                                   # Volumes nommés gérés par Docker
+  qdrant_data:                             # Données Qdrant
+  ollama_models:                           # Modèles Ollama
