@@ -69,7 +69,8 @@ def build_pdf(entry: dict) -> bytes:  # Construit le PDF d'une entrée d'histori
     pdf.cell(0, 6, _latin1(f"Établi le {entry['timestamp']}"), new_x="LMARGIN", new_y="NEXT")  # Date du diagnostic
 
     pdf.section("Véhicule")  # Section "Véhicule"
-    pdf.bullet(f"Renault {v.get('generation') or v['model']}", "Modèle :")  # Modèle (ou génération si connue)
+    name = v.get("generation") or v.get("model")  # Génération si connue, sinon modèle, sinon rien
+    pdf.bullet(f"Renault {name}" if name else "Non précisé (diagnostic général)", "Modèle :")  # Modèle du véhicule
     if v.get("year"):  # Si l'année est connue...
         pdf.bullet(str(v["year"]), "Année :")  # ... on l'affiche
     pdf.bullet(f"{v['mileage_km']:,} km".replace(",", " "), "Kilométrage :")  # Kilométrage avec séparateur de milliers (ex. 80 000 km)

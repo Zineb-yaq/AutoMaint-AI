@@ -118,7 +118,7 @@ select, input, textarea { /* Champs */
   border: 1px solid var(--border-strong); border-radius: 10px; /* Bordure arrondie */
   transition: border-color 0.15s, box-shadow 0.15s; /* Transition au focus */
 } /* Fin des champs */
-label[for] + textarea, label[for] + input, .atelier input { margin-top: 0; } /* Pas de double espace sous un libellé séparé */
+label[for] + textarea, label[for] + input { margin-top: 0; } /* Pas de double espace sous un libellé séparé */
 select:focus, input:focus, textarea:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rgba(229, 35, 43, 0.22); } /* Champ actif : rouge */
 select:disabled { opacity: 0.55; } /* Liste grisée */
 textarea { resize: vertical; line-height: 1.5; } /* Zone de texte redimensionnable en hauteur */
@@ -144,10 +144,6 @@ kbd { font-family: inherit; font-size: 0.72rem; padding: 0.05rem 0.35rem; border
 .vo-text { padding: 0.5rem 0.65rem; font-size: 0.85rem; font-weight: 600; } /* Nom du véhicule */
 .vo-text small { display: block; color: var(--muted); font-weight: 400; font-size: 0.74rem; } /* Années */
 
-.atelier { margin: 0 0 1rem; } /* Bloc atelier replié */
-.atelier summary { cursor: pointer; color: var(--muted); font-size: 0.85rem; width: fit-content; } /* Titre cliquable */
-.atelier summary:hover { color: var(--text); } /* Survol */
-.atelier[open] summary { margin-bottom: 0.6rem; } /* Espace une fois ouvert */
 
 .pills { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 0.5rem; margin-top: 0.5rem; } /* Voyants en grille */
 .pill { /* Tuile d'un voyant (icône + nom) */
@@ -242,6 +238,7 @@ form .alert { margin: 0 0 1rem; } /* Encadré dans un formulaire */
 .alert.error { background: var(--red-soft); color: #FF8A8E; border: 1px solid rgba(229, 35, 43, 0.45); } /* Alerte rouge */
 
 /* ---------- Réponse documentaire ---------- */
+.redirect p { color: var(--soft); font-size: 0.92rem; } /* Texte de la carte de redirection vers le pré-diagnostic */
 .answer { white-space: pre-wrap; line-height: 1.7; color: #E9E9EC; font-size: 1rem; } /* Texte de la réponse */
 .ref { /* Citation [n] cliquable dans la réponse */
   display: inline; padding: 0 0.2rem; margin: 0 0.05rem; border: none; border-radius: 5px; cursor: pointer; /* Discrète */

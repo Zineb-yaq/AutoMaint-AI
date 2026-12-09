@@ -69,6 +69,9 @@ def analyze(symptoms: str, codes: list[str] | None = None, lights: list[str] | N
         if issue["matches_symptoms"]:  # Si les symptômes décrits correspondent à cette panne...
             hypotheses.append(f"Panne connue sur {generation} : {issue['issue']}")  # ... on l'ajoute comme piste
 
+    vague = "Symptômes insuffisamment caractérisés"  # Piste générique ajoutée quand aucune règle de texte ne correspond
+    if vague in hypotheses and len(hypotheses) > 1:  # Une panne connue, un code ou un voyant a quand même donné une piste :
+        hypotheses.remove(vague)  # la mention "insuffisamment caractérisés" serait contradictoire
     if not hypotheses:  # Si aucune piste n'a été trouvée nulle part...
         hypotheses.append("Symptômes insuffisamment caractérisés")  # ... on l'indique clairement
         checks.append("Effectuer une inspection en atelier et une lecture des codes défauts.")  # ... et on conseille une inspection
@@ -93,13 +96,15 @@ NORMAL_WARNING = "Résultat indicatif à confirmer par un professionnel qualifi�
 def _analyze_symptoms(symptoms: str, has_other_inputs: bool = False) -> dict:  # Analyse du texte seul (le "_" indique une fonction interne)
     text = normalize(symptoms)  # Texte en minuscules et sans accents pour comparer avec les mots-clés
     smoke = re.search(r"fumee(?!s? (noire|bleue))", text)  # Fumée inquiétante (capot, habitacle, blanche...) ; noire ou bleue à l'échappement = piste moteur, pas une urgence
-    urgent = bool(smoke) or any(word in text for word in (  # True si fumée inquiétante ou au moins un mot-clé d'urgence :
+    brakes = re.search(r"pedale(s)? de frein.{0,25}(molle|enfonce)|freine mal|ne freine (plus|pas)|freinage (faible|inefficace)", text)  # Freinage altéré, formulé librement
+    urgent = bool(smoke) or bool(brakes) or any(word in text for word in (  # True si fumée inquiétante, freinage altéré ou mot-clé d'urgence :
         "incendie", "flamme", "frein ne fonctionne", "plus de frein",  # feu, freins hors service
         "pedale de frein molle", "surchauffe", "temperature rouge",  # pédale molle, surchauffe moteur
         "fuite de carburant", "odeur d'essence",  # risques liés au carburant
     ))  # Fin de la liste des mots-clés urgents
     cases = [  # Règles : (mots-clés déclencheurs, piste, contrôles recommandés)
-        (("demarr", "batterie"), "Circuit de démarrage ou batterie", [  # Règle démarrage / batterie ("demarr" couvre démarrer, démarrage...)
+        (("ne demarre", "demarre mal", "demarre difficilement", "demarrage difficile", "difficile a demarrer",  # Règle démarrage / batterie :
+          "ne veut pas demarrer", "demarreur", "batterie"), "Circuit de démarrage ou batterie", [  # un problème de démarrage, pas le simple mot "démarrage"
             "Mesurer la tension de batterie avec un équipement adapté.",  # Contrôle 1
             "Contrôler les connexions et rechercher les codes défauts." ]),  # Contrôle 2
         (("frein", "abs"), "Système de freinage", [  # Règle freinage

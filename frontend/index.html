@@ -61,11 +61,6 @@
               <label for="ask-question">Votre question</label> <!-- Libellé -->
               <textarea id="ask-question" rows="3" maxlength="1000" placeholder="Ex. : À quoi sert la vanne EGR et pourquoi s'encrasse-t-elle ?"></textarea> <!-- Zone de saisie de la question -->
               <p class="hint"><kbd>Ctrl</kbd> + <kbd>Entrée</kbd> pour envoyer</p> <!-- Raccourci clavier -->
-              <details class="atelier"> <!-- Code atelier replié (réservé aux techniciens) -->
-                <summary>Accès atelier (techniciens)</summary> <!-- Titre cliquable -->
-                <label for="ask-token">Code d’accès atelier</label> <!-- Libellé -->
-                <input id="ask-token" type="password" autocomplete="off" placeholder="Donne accès aux documents « atelier »"> <!-- Jeton -->
-              </details> <!-- Fin du code atelier -->
               <p id="ask-message" class="alert error" role="alert" hidden></p> <!-- Messages d'erreur -->
               <button id="ask-submit" type="submit" class="btn-primary">Interroger la documentation</button> <!-- Bouton d'envoi -->
             </form> <!-- Fin du formulaire -->
@@ -89,7 +84,7 @@
             <form id="form" class="panel" novalidate> <!-- Formulaire ; "novalidate" car la validation est faite par app.js et par l'API -->
               <div class="panel-head"> <!-- En-tête du panneau -->
                 <h2>Votre véhicule et la panne</h2> <!-- Titre -->
-                <p class="caption">Sélectionnez le modèle, la génération et l’année, puis décrivez les symptômes.</p> <!-- Texte d'aide -->
+                <p class="caption">Décrivez les symptômes. Le modèle est facultatif : précisez-le pour voir aussi les pannes fréquentes de ce véhicule.</p> <!-- Texte d'aide -->
               </div> <!-- Fin de l'en-tête -->
               <div class="row"> <!-- Ligne de deux colonnes -->
                 <label>Modèle Renault <select id="model"></select></label> <!-- Liste des modèles (remplie par app.js) -->

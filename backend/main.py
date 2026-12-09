@@ -21,8 +21,16 @@ BACKGROUND_CANDIDATES = ("background.jpg", "background.jpeg", "background.png", 
 app = FastAPI(title="AutoMaint AI API", version="0.2.0")  # Crée l'application FastAPI (titre et version visibles dans /docs)
 
 
+@app.middleware("http")  # Exécuté pour chaque requête
+async def no_stale_frontend(request, call_next):  # Empêche le navigateur de garder une ancienne version de l'interface
+    response = await call_next(request)  # Réponse normale
+    if request.url.path == "/" or request.url.path.endswith((".html", ".js", ".css")):  # Fichiers de l'interface
+        response.headers["Cache-Control"] = "no-cache"  # Le navigateur revérifie à chaque chargement (sans retélécharger si rien n'a changé)
+    return response  # Renvoie la réponse
+
+
 class DiagnosticRequest(BaseModel):  # Modèle décrivant le corps JSON attendu par la route /diagnose
-    model: str = Field(min_length=1, max_length=100)  # Modèle Renault (obligatoire, 1 à 100 caractères)
+    model: str | None = Field(default=None, max_length=100)  # Modèle Renault (facultatif : sans modèle, diagnostic général)
     generation: str | None = Field(default=None, max_length=100)  # Génération (facultative)
     year: int | None = Field(default=None, ge=1980, le=CURRENT_YEAR + 1)  # Année (facultative, entre 1980 et l'année prochaine)
     mileage_km: int = Field(ge=0, le=2_000_000)  # Kilométrage (obligatoire, entre 0 et 2 millions de km)
@@ -50,7 +58,9 @@ class DiagnosticRequest(BaseModel):  # Modèle décrivant le corps JSON attendu 
 
     @field_validator("model")  # Validation personnalisée du champ "model"
     @classmethod  # Méthode de classe
-    def validate_renault_model(cls, value: str) -> str:  # Reçoit le nom du modèle
+    def validate_renault_model(cls, value: str | None) -> str | None:  # Reçoit le nom du modèle (ou rien)
+        if value is None or not value.strip():  # Modèle non précisé :
+            return None  # diagnostic général (sans pannes connues de modèle)
         if not is_known_model(value):  # Si ce n'est pas un modèle Renault du catalogue...
             raise ValueError("Seuls les modèles Renault prévus sont acceptés.")  # ... on refuse (ex. Dacia)
         return value.strip()  # Sinon on renvoie le nom sans espaces superflus

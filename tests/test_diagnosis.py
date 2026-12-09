@@ -95,6 +95,18 @@ def test_clutch_vibrations_point_to_transmission_not_tyres():  # Test : vibratio
     assert "Pneumatiques ou trains roulants" in wheel["hypotheses"]  # Piste pneus conservée
 
 
+def test_known_issue_removes_vague_hypothesis():  # Test : pas de "insuffisamment caractérisés" quand une panne connue correspond
+    result = analyze("La voiture refuse la recharge sur la borne.", generation="Zoe")  # Seule la panne connue correspond
+    assert "Symptômes insuffisamment caractérisés" not in result["hypotheses"]  # Pas de mention contradictoire
+    assert any("Défauts de charge" in h for h in result["hypotheses"])  # La panne connue est proposée
+
+
+def test_word_demarrage_alone_does_not_suggest_starting_problem():  # Test : "au démarrage" / "redémarre" ≠ panne de démarrage
+    assert "Circuit de démarrage ou batterie" not in analyze("Fumées bleues au démarrage le matin.")["hypotheses"]  # Simple contexte
+    assert "Circuit de démarrage ou batterie" not in analyze("Le GPS redémarre tout seul.")["hypotheses"]  # Autre sens du mot
+    assert "Circuit de démarrage ou batterie" in analyze("La voiture ne démarre pas le matin.")["hypotheses"]  # Vraie panne de démarrage
+
+
 def test_oil_pressure_does_not_suggest_tyres():  # Test : "pression d'huile" ne déclenche plus la piste pneumatiques
     result = analyze("Le voyant de pression d'huile clignote au ralenti")  # Pression d'huile
     assert not any("Pneumatiques" in h for h in result["hypotheses"])  # Pas de piste pneus
@@ -116,6 +128,21 @@ def test_api_accepts_fuel_and_rejects_unknown_value():  # Test : la route /diagn
     body = {"model": "Mégane", "generation": "Mégane III", "mileage_km": 140000, "symptoms": "Perte de puissance et voyant moteur"}  # Demande
     assert client.post("/diagnose", json={**body, "fuel": "diesel"}).json()["fuel"]["source"] == "déclarée"  # Motorisation transmise
     assert client.post("/diagnose", json={**body, "fuel": "kerosene"}).status_code == 422  # Valeur inconnue refusée
+
+
+def test_general_diagnosis_without_model():  # Test : un pré-diagnostic est possible sans choisir de modèle
+    from fastapi.testclient import TestClient  # Client de test
+    from backend.main import app  # Application FastAPI
+    client = TestClient(app)  # Client
+    body = {"mileage_km": 120000, "symptoms": "La pédale de frein est molle et la voiture freine mal."}  # Aucun modèle, génération ni année
+    result = client.post("/diagnose", json=body)  # Diagnostic général
+    assert result.status_code == 200  # Accepté
+    data = result.json()  # Résultat
+    assert data["vehicle"]["model"] is None and data["known_issues"] == []  # Pas de véhicule, donc pas de pannes connues
+    assert data["urgency"] == "élevée"  # Les règles générales s'appliquent quand même
+    assert client.post("/diagnose", json={**body, "model": ""}).json()["vehicle"]["model"] is None  # Modèle vide = non précisé
+    pdf = client.post("/report", json={**body, "timestamp": "09/12/2026 à 10:00"})  # Rapport sans modèle
+    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")  # PDF généré
 
 
 def test_api_serves_interface_and_pdf():  # Test : FastAPI sert la page web et génère le rapport PDF

@@ -101,7 +101,7 @@ function photoBlock(gens, badge) { // Bloc photo : une génération, plusieurs (
 function creditLine(gens) { // Crédit des photos affichées (auteur, licence, lien vers Commons)
   const line = el("p", "car-credit"); // Ligne de crédit
   const shown = gens.filter((g) => photos[g]); // Générations avec photo
-  if (!shown.length) { line.textContent = "Photo non disponible pour cette génération."; return line; } // Pas de photo
+  if (!shown.length) { line.textContent = gens.length ? "Photo non disponible pour cette génération." : "Choisissez un modèle pour afficher sa photo."; return line; } // Pas de photo (ou pas de modèle choisi)
   line.append("Photo : "); // Début
   shown.forEach((g, i) => { // Pour chaque photo
     if (i) line.append(" · "); // Séparateur
@@ -152,8 +152,9 @@ function updateYears() { // Met à jour la liste des années selon la générati
   const start = gen ? gen.start : 1980; // Année de début (1980 si pas de génération)
   const end = gen && gen.end ? gen.end : config.current_year; // Année de fin (année courante si encore produite)
   const years = []; // Liste des années
+  if (!gen) years.push({ value: "", label: "Non précisée" }); // Sans génération, l'année peut rester inconnue
   for (let y = end; y >= start; y--) years.push({ value: y, label: String(y) }); // De la plus récente à la plus ancienne
-  fillSelect($("year"), years); // Remplit la liste
+  fillSelect($("year"), years); // Remplit la liste (première option sélectionnée)
   updateDiagCar(); // La fiche du véhicule change
 } // Fin de updateYears
 
@@ -162,7 +163,7 @@ function fuelLabel() { // Motorisation affichée : choisie dans le formulaire, s
   if (option && option.value) return option.text; // Choisie
   const entry = selected === null ? null : history[selected]; // Diagnostic affiché
   const gen = currentGeneration(); // Véhicule du formulaire
-  const same = entry && entry.kind === "diag" && entry.request.model === $("model").value && entry.request.generation === (gen ? gen.name : null); // Même véhicule ?
+  const same = entry && entry.kind === "diag" && (entry.request.model || "") === $("model").value && entry.request.generation === (gen ? gen.name : null); // Même véhicule ?
   const fuel = same && entry.data.fuel; // Motorisation utilisée par l'API pour ce véhicule
   return fuel && fuel.value ? `${fuel.label[0].toUpperCase()}${fuel.label.slice(1)} (déduite)` : "Non précisée"; // Déduite ou inconnue
 } // Fin de fuelLabel
@@ -171,9 +172,12 @@ function updateDiagCar() { // Fiche du véhicule choisi dans le pré-diagnostic
   const gen = currentGeneration(); // Génération choisie
   const km = Number($("mileage").value) || 0; // Kilométrage saisi
   const year = Number($("year").value); // Année choisie
-  if (!gen) return renderCarCard($("diag-car"), { // Modèle hors catalogue :
-    gens: [], name: `Renault ${$("model").value === config.other_model ? "" : $("model").value}`.trim(), sub: "Génération non précisée", // fiche minimale
-    facts: [["Année", year ? String(year) : "—"], ["Kilométrage", `${km.toLocaleString("fr-FR")} km`]], // année et kilométrage
+  const model = $("model").value; // Modèle choisi ("" = non précisé)
+  if (!gen) return renderCarCard($("diag-car"), { // Modèle non précisé ou hors catalogue :
+    gens: [], name: !model ? "Véhicule non précisé" : model === config.other_model ? "Autre Renault" : `Renault ${model}`, // nom
+    sub: !model ? "Diagnostic général, tous modèles" : "Génération non précisée", // sous-titre
+    facts: [["Année", year ? String(year) : "—"], ["Kilométrage", `${km.toLocaleString("fr-FR")} km`], // année et kilométrage
+            ["Motorisation", fuelLabel()]], // moteur
   }); // Fin de la fiche minimale
   const age = year ? config.current_year - year : null; // Âge du véhicule
   renderCarCard($("diag-car"), { // Fiche complète :
@@ -219,7 +223,8 @@ async function onSubmit(event) { // Envoi du formulaire de diagnostic : validati
 
   const gen = currentGeneration(); // Génération choisie
   const request = { // Corps JSON envoyé à l'API :
-    model: $("model").value, generation: gen ? gen.name : null, year: Number($("year").value), // modèle, génération, année
+    model: $("model").value || null, generation: gen ? gen.name : null, // modèle (null = diagnostic général), génération
+    year: $("year").value ? Number($("year").value) : null, // année (null si non précisée)
     mileage_km: Number($("mileage").value) || 0, fuel: $("fuel").value || null, // kilométrage, motorisation (null = à déduire)
     symptoms, codes, warning_lights: selectedLights(), // symptômes, codes, voyants
   }; // Fin du corps
@@ -242,7 +247,7 @@ async function onSubmit(event) { // Envoi du formulaire de diagnostic : validati
   } // Fin du try
 } // Fin de onSubmit
 
-const vehicleName = (v) => `${v.generation || v.model}${v.year ? " · " + v.year : ""}`; // Ex. "Clio IV · 2015"
+const vehicleName = (v) => (v.generation || v.model ? `${v.generation || v.model}${v.year ? " · " + v.year : ""}` : "Diagnostic général"); // Ex. "Clio IV · 2015"
 
 function card(title, items, listClass) { // Carte de résultat avec un titre et une liste
   const box = el("div", "card"); // Carte
@@ -262,7 +267,8 @@ function renderResult() { // Affiche le diagnostic sélectionné (s'il s'agit d'
   const high = data.urgency === "élevée"; // Urgence élevée ?
 
   const head = el("div", "result-head"); // Titre + date
-  head.append(el("p", "result-title", `Résultat : Renault ${vehicleName(data.vehicle)}`), el("span", "result-date", timestamp)); // Contenu
+  const title = data.vehicle.model ? `Résultat : Renault ${vehicleName(data.vehicle)}` : "Résultat : diagnostic général"; // Avec ou sans véhicule
+  head.append(el("p", "result-title", title), el("span", "result-date", timestamp)); // Contenu
 
   const urgency = el("div", "card"); // Carte du niveau d'urgence
   urgency.append(el("h4", null, "Niveau d’urgence")); // Titre
@@ -290,14 +296,15 @@ function renderResult() { // Affiche le diagnostic sélectionné (s'il s'agit d'
     known.append(el("p", "note", `Problèmes fréquemment signalés, à vérifier : pas des données constructeur.${fuel}`)); // Avertissement
     blocks.push(known); // Ajoute la carte
   } // Fin des pannes connues
+  if (!data.vehicle.generation) blocks.push(el("p", "note", "Astuce : choisissez le modèle et la génération pour voir aussi les pannes fréquentes de ce véhicule.")); // Sans génération : pas de pannes connues
   blocks.push(el("p", `alert ${high ? "error" : "warning"}`, data.warning)); // Avertissement : rouge si urgent, orange sinon
 
   const pdf = el("button", "btn-secondary", "Télécharger le rapport PDF"); // Bouton du rapport PDF
   pdf.type = "button"; // Simple bouton
-  pdf.addEventListener("click", () => downloadPdf(request, timestamp, data.vehicle.model, pdf)); // Au clic : téléchargement
+  pdf.addEventListener("click", () => downloadPdf(request, timestamp, data.vehicle.model || "general", pdf)); // Au clic : téléchargement
   blocks.push(pdf, el("p", "caption", data.method)); // Bouton et méthode
   section.replaceChildren(...blocks); // Affiche
-  if (catalog[request.model] || request.model === config.other_model) updateDiagCar(); // Fiche du véhicule (motorisation déduite)
+  if (Object.keys(catalog).length) updateDiagCar(); // Fiche du véhicule (motorisation déduite), une fois le catalogue chargé
 } // Fin de renderResult
 
 async function downloadPdf(request, timestamp, model, button) { // Demande le PDF à l'API puis le télécharge
@@ -482,6 +489,20 @@ function renderAnswer(data) { // Affiche la réponse et ses sources
   box.append(meta); // Ajoute les infos
   const blocks = [box]; // Éléments à afficher
   data.warnings.forEach((w) => blocks.push(el("p", "alert warning", w))); // Avertissements éventuels
+  if (data.mode === "no_result" || data.mode === "not_found") { // Rien dans la documentation : la phrase décrit peut-être une panne
+    const box = el("div", "card redirect"); // Carte de redirection
+    box.append(el("p", null, "Vous décrivez une panne ? Le pré-diagnostic analyse les symptômes, les voyants et les codes défauts.")); // Explication
+    const go = el("button", "btn-secondary", "Analyser ces symptômes dans le pré-diagnostic"); // Bouton
+    go.type = "button"; // Simple bouton
+    go.addEventListener("click", () => { // Au clic :
+      $("symptoms").value = $("ask-question").value.trim(); // copie la phrase dans les symptômes
+      showTab("tab-diagnostic"); // ouvre le pré-diagnostic
+      $("model").focus(); // invite à préciser le modèle (facultatif)
+      window.scrollTo({ top: 0, behavior: "smooth" }); // remonte en haut du formulaire
+    }); // Fin du clic
+    box.append(go); // Ajoute le bouton
+    blocks.push(box); // Ajoute la carte
+  } // Fin de la redirection
   if (data.citations.length) { // S'il y a des sources...
     const sources = el("div", "card"); // ... carte des sources
     const others = data.citations.filter((c) => !c.cited); // Passages consultés mais non cités
@@ -521,8 +542,6 @@ async function onAsk(event) { // Envoi d'une question documentaire
   const question = $("ask-question").value.trim(); // Question sans espaces superflus
   if (question.length < 5) { $("ask-question").focus(); return showAskMessage("Posez une question d'au moins 5 caractères."); } // Trop courte
   showAskMessage(""); // Efface le message précédent
-  const token = $("ask-token").value.trim(); // Code d'accès atelier éventuel
-  sessionStorage.setItem("automaint-token", token); // Mémorisé pour la session (jamais dans le code)
   const family = askFamily(); // Véhicule choisi
   const button = $("ask-submit"); // Bouton d'envoi
   setBusy(button, true, "Recherche en cours…"); // Attente
@@ -530,7 +549,7 @@ async function onAsk(event) { // Envoi d'une question documentaire
   try { // Capture les erreurs réseau
     const response = await fetch("/ask", { // Appel de l'API
       method: "POST", // Méthode POST
-      headers: { "Content-Type": "application/json", ...(token ? { "X-Access-Token": token } : {}) }, // Jeton dans un en-tête s'il existe
+      headers: { "Content-Type": "application/json" }, // Interface client : accès public uniquement
       body: JSON.stringify({ question, family: family || null }), // Question et famille
     }); // Fin de l'appel
     if (!response.ok) { $("ask-result").hidden = true; return showAskMessage(await apiError(response)); } // Erreur : message de l'API
@@ -552,7 +571,6 @@ async function init() { // Appelée une fois au chargement de la page
   $("ask-form").addEventListener("submit", onAsk); // Envoi d'une question
   $("ask-question").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("ask-form").requestSubmit(); }); // Ctrl+Entrée
   $("symptoms").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("form").requestSubmit(); }); // Ctrl+Entrée
-  $("ask-token").value = sessionStorage.getItem("automaint-token") || ""; // Restaure le code d'accès de la session
   try { photos = await fetch("assets/cars/cars.json").then((r) => (r.ok ? r.json() : {})); } catch (_) { photos = {}; } // Photos (facultatives)
   renderAskVehicles(); // Cartes de véhicules
   renderSuggestions(); // Questions suggérées
@@ -565,7 +583,8 @@ async function init() { // Appelée une fois au chargement de la page
     catalog = models; // Catalogue
     config = cfg; // Constantes
     const names = Object.keys(catalog).sort((a, b) => a.localeCompare(b, "fr")); // Modèles triés par ordre alphabétique
-    fillSelect($("model"), [...names, config.other_model].map((n) => ({ value: n, label: n })), "Clio"); // Liste des modèles, Clio par défaut
+    fillSelect($("model"), [{ value: "", label: "Non précisé (diagnostic général)" }, // Premier choix : aucun modèle
+      ...[...names, config.other_model].map((n) => ({ value: n, label: n }))], ""); // Modèles du catalogue ; diagnostic général par défaut
     renderLights(lights); // Voyants
     updateGenerations(); // Générations, années et fiche du véhicule
     updateAskCar(); // Fiche de l'assistant (périodes du catalogue)
